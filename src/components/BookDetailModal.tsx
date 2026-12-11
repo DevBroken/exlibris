@@ -13,6 +13,7 @@ import {
   unitFull,
   unitLabel,
 } from "@/lib/store";
+import BookCover from "./BookCover";
 import Stars from "./Stars";
 
 export type DetailTab = "frases" | "comentarios";
@@ -181,6 +182,7 @@ export default function BookDetailModal({
             </span>
           </div>
           <div className="exl-modal-title">
+            <BookCover title={book.title} coverUrl={book.coverUrl} size="lg" />
             <div>
               <h2>{book.title}</h2>
               <p className="author">{book.author}</p>

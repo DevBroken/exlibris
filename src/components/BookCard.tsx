@@ -7,6 +7,7 @@ import {
   unitFull,
   unitLabel,
 } from "@/lib/store";
+import BookCover from "./BookCover";
 import Stars from "./Stars";
 
 interface BookCardProps {
@@ -29,13 +30,17 @@ export default function BookCard({ book, bookSeconds, onAdvance, onOpen, onAnnot
     <article className="exl-book">
       <div className="exl-book-bar" style={{ background: barColor }} />
       <div className="exl-book-body">
-        <div className="exl-book-top">
-          <span className={`badge badge-${status}`}>{STATUS_LABEL[status]}</span>
-          <span className="unit-tag">{unitFull(book.unit)}</span>
+        <div className="exl-book-head">
+          <BookCover title={book.title} coverUrl={book.coverUrl} />
+          <div className="exl-book-head-text">
+            <div className="exl-book-top">
+              <span className={`badge badge-${status}`}>{STATUS_LABEL[status]}</span>
+              <span className="unit-tag">{unitFull(book.unit)}</span>
+            </div>
+            <h3>{book.title}</h3>
+            <p className="exl-author">{book.author}</p>
+          </div>
         </div>
-
-        <h3>{book.title}</h3>
-        <p className="exl-author">{book.author}</p>
 
         <div className="exl-progress-meta">
           <span>

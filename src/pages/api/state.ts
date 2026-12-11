@@ -25,7 +25,7 @@ async function readState(pool: Pool): Promise<Store | null> {
 
   const booksRes = await pool.query<{
     id: string; title: string; author: string; unit: Book["unit"];
-    total: number; progress: number; rating: number;
+    total: number; progress: number; rating: number; cover_url?: string | null;
     start_date: string; end_date: string; created_at: string;
   }>("select * from books order by sort_order asc");
 
@@ -52,6 +52,7 @@ async function readState(pool: Pool): Promise<Store | null> {
     total: b.total,
     current: b.progress,
     rating: b.rating,
+    coverUrl: b.cover_url ?? "",
     startDate: b.start_date,
     endDate: b.end_date,
     createdAt: b.created_at,
@@ -90,9 +91,9 @@ async function replaceState(pool: Pool, state: Store): Promise<void> {
 
     for (const [i, b] of state.books.entries()) {
       await client.query(
-        `insert into books (id, title, author, unit, total, progress, rating, start_date, end_date, created_at, sort_order)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
-        [b.id, b.title, b.author, b.unit, b.total, b.current, b.rating, b.startDate, b.endDate, b.createdAt, i],
+        `insert into books (id, title, author, unit, total, progress, rating, cover_url, start_date, end_date, created_at, sort_order)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+        [b.id, b.title, b.author, b.unit, b.total, b.current, b.rating, b.coverUrl ?? "", b.startDate, b.endDate, b.createdAt, i],
       );
     }
 

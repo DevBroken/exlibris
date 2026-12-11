@@ -40,6 +40,8 @@ export interface Book {
   total: number;
   current: number;
   rating: number; // calificación general 0..5
+  /** URL de la portada (Punto 3); "" = sin portada (se muestra la inicial). */
+  coverUrl: string;
   startDate: string; // YYYY-MM-DD o ""
   endDate: string; // YYYY-MM-DD o ""
   createdAt: string;

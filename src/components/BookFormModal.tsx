@@ -17,6 +17,8 @@ export default function BookFormModal({ initial, onClose, onSave }: BookFormModa
   const [total, setTotal] = useState(initial ? String(initial.total) : "");
   const [current, setCurrent] = useState(initial ? String(initial.current) : "0");
   const [rating, setRating] = useState(initial?.rating ?? 0);
+  const [coverUrl, setCoverUrl] = useState(initial?.coverUrl ?? "");
+  const [coverBroken, setCoverBroken] = useState(false);
   const [startDate, setStartDate] = useState(initial?.startDate ?? "");
   const [endDate, setEndDate] = useState(initial?.endDate ?? "");
   const [error, setError] = useState("");
@@ -40,6 +42,17 @@ export default function BookFormModal({ initial, onClose, onSave }: BookFormModa
     if (!author.trim()) return setError("El autor es obligatorio.");
     if (!Number.isFinite(totalNum) || totalNum <= 0)
       return setError("Indicá el total de páginas o capítulos (mayor que 0).");
+    const cover = coverUrl.trim();
+    if (cover) {
+      let ok = false;
+      try {
+        const u = new URL(cover);
+        ok = u.protocol === "http:" || u.protocol === "https:";
+      } catch {
+        ok = false;
+      }
+      if (!ok) return setError("La URL de la portada no es válida (usá una dirección http/https completa).");
+    }
     const cur = Math.max(0, Math.min(totalNum, currentNum));
     onSave({
       title: title.trim(),
@@ -48,6 +61,7 @@ export default function BookFormModal({ initial, onClose, onSave }: BookFormModa
       total: totalNum,
       current: cur,
       rating,
+      coverUrl: cover,
       startDate: startDate || (cur > 0 ? todayISO() : ""),
       endDate: cur >= totalNum ? endDate || todayISO() : endDate,
     });
@@ -80,6 +94,53 @@ export default function BookFormModal({ initial, onClose, onSave }: BookFormModa
           <div className="exl-field">
             <label htmlFor="bf-author">AUTOR *</label>
             <input id="bf-author" className="exl-input" value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Ej.: Carlos Ruiz Zafón" />
+          </div>
+
+          <div className="exl-field">
+            <label htmlFor="bf-cover">PORTADA (URL DE IMAGEN, OPCIONAL)</label>
+            <div className="exl-cover-field">
+              {coverUrl.trim() && !coverBroken ? (
+                <img
+                  className="exl-cover-preview"
+                  src={coverUrl.trim()}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  onError={() => setCoverBroken(true)}
+                />
+              ) : (
+                <div className="exl-book-cover exl-book-cover-placeholder exl-cover-preview" aria-hidden="true">
+                  {(title.trim().charAt(0) || "?").toUpperCase()}
+                </div>
+              )}
+              <div className="exl-cover-field-main">
+                <input
+                  id="bf-cover"
+                  className="exl-input"
+                  type="url"
+                  value={coverUrl}
+                  onChange={(e) => {
+                    setCoverUrl(e.target.value);
+                    setCoverBroken(false);
+                  }}
+                  placeholder="https://…/portada.jpg"
+                />
+                {coverUrl.trim() && (
+                  <button
+                    type="button"
+                    className="exl-btn exl-btn-ghost exl-btn-sm"
+                    onClick={() => {
+                      setCoverUrl("");
+                      setCoverBroken(false);
+                    }}
+                  >
+                    Quitar portada
+                  </button>
+                )}
+                {coverBroken && coverUrl.trim() && (
+                  <p className="exl-cover-warn">No se pudo cargar esa imagen; revisá la URL. Igual podés guardarla y se mostrará la inicial.</p>
+                )}
+              </div>
+            </div>
           </div>
 
           <div className="exl-field">

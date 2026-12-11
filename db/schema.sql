@@ -12,11 +12,14 @@ create table if not exists books (
   total          integer not null check (total > 0),
   progress       integer not null default 0 check (progress >= 0),
   rating         integer not null default 0 check (rating between 0 and 5),
+  cover_url      text not null default '',
   start_date     text not null default '',
   end_date       text not null default '',
   created_at     text not null default '',
   sort_order     integer not null default 0
 );
+
+alter table books add column if not exists cover_url text not null default '';
 
 create table if not exists highlights (
   id          text primary key,

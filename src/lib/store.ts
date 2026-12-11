@@ -115,6 +115,7 @@ export function seedStore(): Store {
       total: 576,
       current: 214,
       rating: 0,
+      coverUrl: "",
       startDate: daysAgoISO(9),
       endDate: "",
       createdAt: daysAgoISO(9),
@@ -165,6 +166,7 @@ export function seedStore(): Store {
       total: 20,
       current: 20,
       rating: 5,
+      coverUrl: "",
       startDate: daysAgoISO(21),
       endDate: daysAgoISO(2),
       createdAt: daysAgoISO(21),
@@ -198,6 +200,7 @@ export function seedStore(): Store {
       total: 662,
       current: 0,
       rating: 0,
+      coverUrl: "",
       startDate: "",
       endDate: "",
       createdAt: daysAgoISO(3),
@@ -232,7 +235,11 @@ export function loadStore(): Store {
     const parsed = JSON.parse(raw) as Store;
     if (!parsed || !Array.isArray(parsed.books)) return seedStore();
     return {
-      books: parsed.books,
+      // Libros guardados antes del Punto 3 no tienen coverUrl: se normaliza a "".
+      books: parsed.books.map((b) => ({
+        ...b,
+        coverUrl: typeof b.coverUrl === "string" ? b.coverUrl : "",
+      })),
       sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
       timer: { ...emptyTimer(), ...(parsed.timer ?? {}) },
     };
