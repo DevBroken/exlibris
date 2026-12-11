@@ -8,6 +8,7 @@ import {
   unitLabel,
 } from "@/lib/store";
 import BookCover from "./BookCover";
+import CollectionIcon from "./CollectionIcon";
 import Stars from "./Stars";
 
 interface BookCardProps {
@@ -41,7 +42,11 @@ export default function BookCard({ book, collectionName, bookSeconds, onAdvance,
             </div>
             <h3>{book.title}</h3>
             <p className="exl-author">{book.author}</p>
-            {collectionName && <span className="exl-collection-tag">📚 {collectionName}</span>}
+            {collectionName && (
+              <span className="exl-collection-tag">
+                <CollectionIcon size={13} /> {collectionName}
+              </span>
+            )}
           </div>
         </div>
 

@@ -99,6 +99,7 @@ export default function LoginApp() {
             <a href="/">Biblioteca</a>
             <a href="/calendario/">Calendario</a>
             <a href="/sesiones/">Sesiones</a>
+            <a href="/colecciones/">Colecciones</a>
           </nav>
         </div>
       </header>

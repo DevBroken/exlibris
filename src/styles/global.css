@@ -167,32 +167,47 @@ h1, h2, .serif { font-family: "Lora", Georgia, serif; }
 .exl-page-mark .exl-input { width: 96px; flex: none; margin-left: auto; padding: 8px 10px; }
 .exl-page-hint { font-size: 12px; color: var(--muted); }
 
-/* ---------- Colecciones (Punto 5) ---------- */
-.exl-collections-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 18px 0 0; }
-.exl-chip {
-  border: 1px solid var(--line); background: var(--card); border-radius: 999px;
-  padding: 7px 14px; font-weight: 700; font-size: 13px; color: #6d5c48;
-}
-.exl-chip:hover { background: var(--card-2); color: var(--ink); }
-.exl-chip.active { background: var(--terra); border-color: var(--terra); color: #fff; }
-.exl-chip .n { font-size: 11px; opacity: .7; }
-.exl-collections-manage { margin-left: auto; }
+/* ---------- Colecciones: vista /colecciones/ ---------- */
 .exl-collection-tag {
   display: inline-flex; align-items: center; gap: 5px; background: var(--terra-soft);
   color: var(--terra-dark); font-weight: 700; font-size: 12px;
   border-radius: 999px; padding: 3px 10px; margin: -6px 0 10px;
 }
-.exl-collection-create { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
-.exl-collection-create .exl-input { flex: 1; min-width: 200px; }
-.exl-collection-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.exl-collection-row {
-  display: flex; align-items: center; gap: 10px; background: var(--card-2);
-  border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; flex-wrap: wrap;
-}
-.exl-collection-row .exl-input { flex: 1; min-width: 160px; }
-.exl-collection-name { font-weight: 800; font-size: 14.5px; }
-.exl-collection-count { color: var(--muted); font-size: 13px; margin-left: auto; }
 .exl-field-hint { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
+.exl-active-collection {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  background: var(--terra-soft); border: 1px solid #e3bda6; color: #7a3b22;
+  border-radius: 12px; padding: 9px 14px; margin-top: 18px; font-size: 13.5px;
+}
+.exl-active-collection .exl-icon-btn { margin-left: auto; color: #7a3b22; }
+.exl-active-collection-link { color: var(--terra-dark); font-weight: 800; text-decoration: none; }
+.exl-active-collection-link:hover { text-decoration: underline; }
+.exl-collection-create-card .exl-collection-create { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.exl-collection-create .exl-input { flex: 1; min-width: 200px; }
+.exl-collection-notice { color: var(--green); font-weight: 600; font-size: 13.5px; margin: -2px 0 14px; }
+.exl-collections-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; align-items: stretch; }
+.exl-collection-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 18px; display: flex; flex-direction: column; gap: 14px;
+}
+.exl-collection-card-unassigned { border-style: dashed; background: transparent; box-shadow: none; }
+.exl-collection-card-head { display: flex; align-items: center; gap: 12px; }
+.exl-collection-card-head h3 { margin: 0; font-family: "Lora", Georgia, serif; font-size: 21px; flex: 1; min-width: 0; }
+.exl-collection-card-head .exl-input { flex: 1; min-width: 0; }
+.exl-collection-icon-tile {
+  width: 52px; height: 52px; border-radius: 14px; background: var(--terra-soft);
+  color: var(--terra-dark); display: grid; place-items: center; flex: none;
+}
+.exl-collection-covers { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; min-height: 104px; }
+.exl-collection-more {
+  width: 72px; height: 104px; flex: none; border-radius: 8px; border: 1px dashed var(--line);
+  background: var(--card-2); color: var(--muted); display: grid; place-items: center;
+  font-weight: 800; font-size: 20px;
+}
+.exl-collection-empty-note { color: var(--muted); font-size: 13px; margin: 0; align-self: center; }
+.exl-collection-meta { margin: 0; color: var(--muted); font-size: 13.5px; }
+.exl-collection-actions { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; padding-top: 4px; }
+.exl-collection-delete { color: #b3261e; }
 
 /* ---------- Toolbar / filtros ---------- */
 .exl-toolbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 14px 0 18px; }
@@ -434,7 +449,8 @@ h1, h2, .serif { font-family: "Lora", Georgia, serif; }
   .exl-brand h1 { font-size: 22px; }
   .exl-stats-grid { grid-template-columns: 1fr 1fr; }
   .exl-stats-panel { padding: 16px; }
-  .exl-nav { order: 4; }
+  .exl-nav { order: 4; max-width: 100%; overflow-x: auto; }
+  .exl-nav a, .exl-nav .active { padding: 7px 11px; }
   .exl-timer {
     grid-template-columns: 1fr;
     grid-template-areas: "info" "book" "clock" "actions";

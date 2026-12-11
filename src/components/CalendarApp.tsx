@@ -78,6 +78,7 @@ export default function CalendarApp() {
             <a href="/">Biblioteca</a>
             <span className="active" aria-current="page">Calendario</span>
             <a href="/sesiones/">Sesiones</a>
+            <a href="/colecciones/">Colecciones</a>
           </nav>
 
           {authUser && <AuthWidget email={authUser.email} />}

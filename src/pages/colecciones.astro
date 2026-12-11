@@ -1,0 +1,20 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import CollectionsApp from "@/components/CollectionsApp";
+
+// Vista independiente de colecciones (separada del inicio): el shell se
+// prerenderiza y la isla carga/gestiona las colecciones desde /api/state.
+export const prerender = true;
+---
+
+<Layout
+  title="Colecciones - ExLibris"
+  description="Tus colecciones de libros: sagas y autores agrupados, con crear, renombrar y borrar."
+>
+  <CollectionsApp client:only="react" />
+  <noscript>
+    <p style="padding:24px;text-align:center">
+      ExLibris necesita JavaScript para cargar tus colecciones.
+    </p>
+  </noscript>
+</Layout>

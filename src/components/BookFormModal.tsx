@@ -110,12 +110,12 @@ export default function BookFormModal({ initial, collections, onClose, onSave }:
               <option value="">Sin colección</option>
               {collections.map((c) => (
                 <option key={c.id} value={c.id}>
-                  📚 {c.name}
+                  {c.name}
                 </option>
               ))}
             </select>
             {collections.length === 0 && (
-              <p className="exl-field-hint">Sin colecciones todavía: creá una con «Colecciones» en la biblioteca.</p>
+              <p className="exl-field-hint">Sin colecciones todavía: creá una desde la vista Colecciones.</p>
             )}
           </div>
 

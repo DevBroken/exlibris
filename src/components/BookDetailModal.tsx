@@ -16,6 +16,7 @@ import {
   unitLabel,
 } from "@/lib/store";
 import BookCover from "./BookCover";
+import CollectionIcon from "./CollectionIcon";
 import Stars from "./Stars";
 
 export type DetailTab = "frases" | "comentarios";
@@ -194,8 +195,8 @@ export default function BookDetailModal({
               <h2>{book.title}</h2>
               <p className="author">{book.author}</p>
               {collectionName && (
-                <span className="exl-collection-tag" style={{ marginTop: 6, display: "inline-flex" }}>
-                  📚 {collectionName}
+                <span className="exl-collection-tag" style={{ marginTop: 6 }}>
+                  <CollectionIcon size={13} /> {collectionName}
                 </span>
               )}
             </div>

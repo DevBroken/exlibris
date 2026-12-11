@@ -66,9 +66,9 @@ Tip de branching: `neon checkout dev --create` crea una rama de desarrollo (copi
 
 ## Qué incluye
 
-- **Biblioteca** por estado (Todos / Leyendo / Leídos / Pendientes) con buscador por título o autor, filtros por **colección** y navegación **Biblioteca ⇄ Calendario ⇄ Sesiones** en el header.
+- **Biblioteca** por estado (Todos / Leyendo / Leídos / Pendientes) con buscador por título o autor, filtro por colección (desde la vista Colecciones) y navegación **Biblioteca ⇄ Calendario ⇄ Sesiones ⇄ Colecciones** en el header.
 - **Agregar/editar libros**: título, autor, colección opcional, **portada por URL** (con preview; si no hay o falla, se muestra la inicial del título), progreso por páginas o por capítulos, fechas de inicio/fin y calificación con estrellas. El estado (pendiente/leyendo/leído) se deriva del avance. El botón **＋ Agregar libro** es flotante, abajo a la derecha.
-- **Colecciones**: grupos como «Harry Potter» para juntar sagas o autores (crear/renombrar/borrar desde *Gestionar colecciones*; asignar cada libro al editarlo; filtrar por colección o «Sin colección»).
+- **Colecciones** en su propia vista `/colecciones/`: grupos como «Harry Potter» para juntar sagas o autores, con tarjetas por colección (portadas, cantidad, tiempo leído; crear/renombrar/borrar ahí mismo). Asignás cada libro al editarlo y «Ver libros» abre la biblioteca filtrada por esa colección (con aviso y ✕ para quitar el filtro).
 - **Estadísticas** junto a la sesión de lectura: leyendo / leídos / pendientes / tiempo total.
 - **Avance rápido** en cada tarjeta (`+1`, `+10`, corregir con `−1`) con barra y porcentaje.
 - **Ficha técnica por libro** (modal):
@@ -172,6 +172,7 @@ src/
   pages/index.astro          shell prerenderizado - biblioteca (/)
   pages/calendario.astro     shell prerenderizado - calendario (/calendario/)
   pages/sesiones.astro       shell prerenderizado - registro de sesiones (/sesiones/)
+  pages/colecciones.astro    shell prerenderizado - colecciones (/colecciones/)
   pages/login.astro          shell prerenderizado - login/registro (/login/)
   pages/robots.txt.ts        robots.txt + sitemap
   pages/api/state.ts         GET/PUT del estado (por usuario); demo: ejemplos + 403
@@ -186,7 +187,8 @@ src/
     BookCover.tsx            portada por URL / placeholder con inicial
     BookDetailModal.tsx      ficha: progreso, frases (color propio), comentarios
     BookFormModal.tsx        alta/edición de libros (colección + portada)
-    CollectionsModal.tsx     crear/renombrar/borrar colecciones
+    CollectionsApp.tsx       isla de la página /colecciones/ (tarjetas)
+    CollectionIcon.tsx       ícono de línea para colecciones
     ReadingCalendar.tsx      calendario tipo BookMori
     CalendarApp.tsx          isla de la página /calendario/
     SessionsApp.tsx          isla de la página /sesiones/ (tabla)

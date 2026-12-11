@@ -147,6 +147,7 @@ export default function SessionsApp() {
             <a href="/">Biblioteca</a>
             <a href="/calendario/">Calendario</a>
             <span className="active" aria-current="page">Sesiones</span>
+            <a href="/colecciones/">Colecciones</a>
           </nav>
 
           {authUser && <AuthWidget email={authUser.email} />}

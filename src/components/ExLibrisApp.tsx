@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   Book,
   ChapterNote,
-  Collection,
   Highlight,
   ReadingSession,
   Status,
@@ -26,7 +25,7 @@ import {
 } from "@/lib/auth";
 import AuthWidget from "./AuthWidget";
 import BookCard from "./BookCard";
-import CollectionsModal from "./CollectionsModal";
+import CollectionIcon from "./CollectionIcon";
 import BookDetailModal, { type DetailTab } from "./BookDetailModal";
 import BookFormModal from "./BookFormModal";
 import TimerPanel from "./TimerPanel";
@@ -51,9 +50,9 @@ export default function ExLibrisApp() {
   const [annotateUnit, setAnnotateUnit] = useState<number | null>(null);
   const [formInitial, setFormInitial] = useState<Book | null | "hidden">("hidden");
 
-  // Colecciones (Punto 5): null = todas · "sin-coleccion" = sin grupo · id = esa colección
+  // Filtro por colección (se gestiona en /colecciones/): null = todas ·
+  // "sin-coleccion" = sin grupo · id = esa colección (llega por ?coleccion=)
   const [collectionFilter, setCollectionFilter] = useState<string | null>(null);
-  const [collectionsOpen, setCollectionsOpen] = useState(false);
 
   // Fuente principal: Neon Postgres vía /api/state.
   // Si la API no responde (dev sin servidor, offline), se sigue con la
@@ -210,31 +209,6 @@ export default function ExLibrisApp() {
     showToast(`"${book.title}" eliminado.`);
   };
 
-  /* ---------- colecciones ---------- */
-  const createCollection = (name: string) => {
-    const collection: Collection = { id: uid(), name, createdAt: todayISO() };
-    update((s) => ({ ...s, collections: [...s.collections, collection] }));
-    showToast(`Colección "${name}" creada. Asignale libros desde Agregar/Editar libro.`);
-  };
-
-  const renameCollection = (id: string, name: string) => {
-    update((s) => ({
-      ...s,
-      collections: s.collections.map((c) => (c.id === id ? { ...c, name } : c)),
-    }));
-    showToast(`Colección renombrada a "${name}".`);
-  };
-
-  const deleteCollection = (collection: Collection) => {
-    update((s) => ({
-      ...s,
-      collections: s.collections.filter((c) => c.id !== collection.id),
-      books: s.books.map((b) => (b.collectionId === collection.id ? { ...b, collectionId: null } : b)),
-    }));
-    setCollectionFilter((prev) => (prev === collection.id ? null : prev));
-    showToast(`Colección "${collection.name}" borrada; sus libros quedan sin colección.`);
-  };
-
   /* ---------- ficha: frases y notas ---------- */
   const openDetail = (book: Book, tab: DetailTab, unit: number | null) => {
     setDetailTab(tab);
@@ -357,15 +331,24 @@ export default function ExLibrisApp() {
     ? (store?.books.find((b) => b.id === openBookId) ?? null)
     : null;
 
-  // Desde /calendario/ se vuelve con ?ficha=<id>: abrir esa ficha una vez.
+  // Parámetros de entrada una vez cargado el estado: ?ficha=<id> abre la ficha
+  // (desde el calendario) y ?coleccion=<id>|sin-coleccion filtra por colección
+  // (desde la vista /colecciones/). Se limpian de la URL al aplicarlos.
   useEffect(() => {
     if (!store) return;
-    const id = new URLSearchParams(window.location.search).get("ficha");
-    if (!id) return;
-    if (store.books.some((b) => b.id === id)) {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("ficha");
+    const coleccion = params.get("coleccion");
+    if (!id && !coleccion) return;
+    if (id && store.books.some((b) => b.id === id)) {
       setDetailTab("frases");
       setAnnotateUnit(null);
       setOpenBookId(id);
+    }
+    if (coleccion === "sin-coleccion") {
+      setCollectionFilter("sin-coleccion");
+    } else if (coleccion && store.collections.some((c) => c.id === coleccion)) {
+      setCollectionFilter(coleccion);
     }
     window.history.replaceState({}, "", window.location.pathname);
   }, [store]);
@@ -395,6 +378,7 @@ export default function ExLibrisApp() {
             <span className="active" aria-current="page">Biblioteca</span>
             <a href="/calendario/">Calendario</a>
             <a href="/sesiones/">Sesiones</a>
+            <a href="/colecciones/">Colecciones</a>
           </nav>
 
           {authUser && <AuthWidget email={authUser.email} />}
@@ -436,44 +420,36 @@ export default function ExLibrisApp() {
           </aside>
         </div>
 
-        <div className="exl-collections-bar" aria-label="Filtrar por colección">
-          <button
-            type="button"
-            className={`exl-chip${collectionFilter === null ? " active" : ""}`}
-            onClick={() => setCollectionFilter(null)}
-            aria-pressed={collectionFilter === null}
-          >
-            Todas <span className="n">{store.books.length}</span>
-          </button>
-          {store.collections.map((c) => (
+        {collectionFilter && (
+          <div className="exl-active-collection" role="status">
+            <CollectionIcon size={15} />
+            <span>
+              Mostrando{" "}
+              <b>
+                {collectionFilter === "sin-coleccion"
+                  ? "Sin colección"
+                  : (collectionNameById.get(collectionFilter) ?? "Colección")}
+              </b>{" "}
+              ·{" "}
+              {collectionFilter === "sin-coleccion"
+                ? collectionCounts.sinColeccion
+                : (collectionCounts.porColeccion.get(collectionFilter) ?? 0)}{" "}
+              libros
+            </span>
+            <a href="/colecciones/" className="exl-active-collection-link">
+              Colecciones
+            </a>
             <button
-              key={c.id}
               type="button"
-              className={`exl-chip${collectionFilter === c.id ? " active" : ""}`}
-              onClick={() => setCollectionFilter(collectionFilter === c.id ? null : c.id)}
-              aria-pressed={collectionFilter === c.id}
+              className="exl-icon-btn"
+              onClick={() => setCollectionFilter(null)}
+              aria-label="Quitar filtro de colección"
+              title="Quitar filtro"
             >
-              📚 {c.name} <span className="n">{collectionCounts.porColeccion.get(c.id) ?? 0}</span>
+              ✕
             </button>
-          ))}
-          <button
-            type="button"
-            className={`exl-chip${collectionFilter === "sin-coleccion" ? " active" : ""}`}
-            onClick={() =>
-              setCollectionFilter(collectionFilter === "sin-coleccion" ? null : "sin-coleccion")
-            }
-            aria-pressed={collectionFilter === "sin-coleccion"}
-          >
-            Sin colección <span className="n">{collectionCounts.sinColeccion}</span>
-          </button>
-          <button
-            type="button"
-            className="exl-btn exl-btn-ghost exl-btn-sm exl-collections-manage"
-            onClick={() => setCollectionsOpen(true)}
-          >
-            📚 {store.collections.length > 0 ? "Gestionar colecciones" : "＋ Nueva colección"}
-          </button>
-        </div>
+          </div>
+        )}
 
         <div className="exl-toolbar">
           <div className="exl-tabs" role="tablist" aria-label="Filtrar biblioteca">
@@ -590,17 +566,6 @@ export default function ExLibrisApp() {
           collections={store.collections}
           onClose={() => setFormInitial("hidden")}
           onSave={saveBookForm}
-        />
-      )}
-
-      {collectionsOpen && (
-        <CollectionsModal
-          collections={store.collections}
-          books={store.books}
-          onClose={() => setCollectionsOpen(false)}
-          onCreate={createCollection}
-          onRename={renameCollection}
-          onDelete={deleteCollection}
         />
       )}
 
