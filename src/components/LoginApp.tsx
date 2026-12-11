@@ -95,7 +95,7 @@ export default function LoginApp() {
               </span>
             </span>
           </a>
-          <nav className="exl-nav" aria-label="Páginas" style={{ marginLeft: "auto" }}>
+          <nav className="exl-nav" aria-label="Páginas">
             <a href="/">Biblioteca</a>
             <a href="/calendario/">Calendario</a>
             <a href="/sesiones/">Sesiones</a>

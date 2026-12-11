@@ -143,13 +143,13 @@ export default function SessionsApp() {
             </span>
           </a>
 
-          {authUser && <AuthWidget email={authUser.email} />}
-
-          <nav className="exl-nav" aria-label="Páginas" style={{ marginLeft: "auto" }}>
+          <nav className="exl-nav" aria-label="Páginas">
             <a href="/">Biblioteca</a>
             <a href="/calendario/">Calendario</a>
             <span className="active" aria-current="page">Sesiones</span>
           </nav>
+
+          {authUser && <AuthWidget email={authUser.email} />}
         </div>
       </header>
 

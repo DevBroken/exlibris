@@ -112,7 +112,7 @@ h1, h2, .serif { font-family: "Lora", Georgia, serif; }
 }
 .exl-nav a:hover { color: var(--ink); }
 .exl-nav .active { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(60,40,20,.12); }
-.exl-brand-link { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+.exl-brand-link { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; margin-right: auto; }
 
 .exl-main { max-width: 1220px; width: 100%; margin: 0 auto; padding: 22px; flex: 1; }
 
@@ -396,7 +396,7 @@ h1, h2, .serif { font-family: "Lora", Georgia, serif; }
 /* ---------- Login / cuenta (Punto 7) ---------- */
 .exl-auth-widget { display: inline-flex; align-items: center; gap: 10px; flex: none; }
 .exl-auth-email {
-  font-size: 13px; font-weight: 700; color: #6d5c48; max-width: 190px;
+  font-size: 13px; font-weight: 700; color: #6d5c48; max-width: 250px;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .exl-login-main { display: grid; place-items: start center; }
@@ -426,6 +426,7 @@ h1, h2, .serif { font-family: "Lora", Georgia, serif; }
     grid-template-areas: "info clock" "book actions";
   }
   .exl-clock { width: 100%; }
+  .exl-auth-email { max-width: 150px; }
 }
 @media (max-width: 640px) {
   .exl-main { padding: 14px; }
