@@ -299,13 +299,6 @@ export default function ExLibrisApp() {
             <a href="/calendario/">Calendario</a>
           </nav>
 
-          <div className="exl-stats" aria-label="Resumen de tu biblioteca">
-            <div className="exl-stat"><b className="terra">{counts.leyendo}</b><span>LEYENDO</span></div>
-            <div className="exl-stat"><b>{counts.leido}</b><span>LEÍDOS</span></div>
-            <div className="exl-stat"><b>{counts.pendiente}</b><span>PENDIENTES</span></div>
-            <div className="exl-stat"><b className="amber">{formatDuration(totalSeconds)}</b><span>TIEMPO</span></div>
-          </div>
-
           <button type="button" className="exl-btn exl-btn-primary" onClick={() => setFormInitial(null)}>
             ＋ Agregar Libro
           </button>
@@ -318,12 +311,33 @@ export default function ExLibrisApp() {
             Modo demo — estás viendo datos de ejemplo. Podés explorar todo, pero nada se guarda.
           </div>
         )}
-        <TimerPanel
-          books={store.books}
-          timer={store.timer}
-          onTimerChange={(timer) => update((s) => ({ ...s, timer }))}
-          onRegister={registerSession}
-        />
+        <div className="exl-session-grid">
+          <TimerPanel
+            books={store.books}
+            timer={store.timer}
+            onTimerChange={(timer) => update((s) => ({ ...s, timer }))}
+            onRegister={registerSession}
+          />
+          <aside className="exl-stats-panel" aria-label="Estadísticas de tu biblioteca">
+            <div className="exl-stats-head">
+              <div className="exl-stats-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
+                  <path d="M5 20v-6M12 20V6M19 20v-9" />
+                </svg>
+              </div>
+              <div>
+                <h2>Estadísticas</h2>
+                <p>Tu biblioteca en números.</p>
+              </div>
+            </div>
+            <div className="exl-stats-grid">
+              <div className="exl-big-stat"><b className="terra">{counts.leyendo}</b><span>LEYENDO</span></div>
+              <div className="exl-big-stat"><b>{counts.leido}</b><span>LEÍDOS</span></div>
+              <div className="exl-big-stat"><b>{counts.pendiente}</b><span>PENDIENTES</span></div>
+              <div className="exl-big-stat"><b className="amber">{formatDuration(totalSeconds)}</b><span>TIEMPO TOTAL</span></div>
+            </div>
+          </aside>
+        </div>
 
         <div className="exl-toolbar">
           <div className="exl-tabs" role="tablist" aria-label="Filtrar biblioteca">
