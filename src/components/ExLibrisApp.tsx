@@ -299,9 +299,6 @@ export default function ExLibrisApp() {
             <a href="/calendario/">Calendario</a>
           </nav>
 
-          <button type="button" className="exl-btn exl-btn-primary" onClick={() => setFormInitial(null)}>
-            ＋ Agregar Libro
-          </button>
         </div>
       </header>
 
@@ -413,6 +410,15 @@ export default function ExLibrisApp() {
         )}
 
       </main>
+
+      <button
+        type="button"
+        className="exl-btn exl-btn-primary exl-fab"
+        onClick={() => setFormInitial(null)}
+        aria-label="Agregar libro"
+      >
+        ＋ Agregar libro
+      </button>
 
       <footer className="exl-footer">
         <span>ExLibris — Tus datos se guardan en Neon Postgres (con caché local en este navegador).</span>

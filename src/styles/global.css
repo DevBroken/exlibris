@@ -38,7 +38,7 @@ h1, h2, .serif { font-family: "Lora", Georgia, serif; }
 ::selection { background: #f0c9ad; }
 
 /* ---------- App shell ---------- */
-.exl-shell { min-height: 100vh; display: flex; flex-direction: column; }
+.exl-shell { min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 84px; }
 .exl-topbar {
   background: var(--card); border-bottom: 1px solid var(--line);
   position: sticky; top: 0; z-index: 30;
@@ -96,6 +96,13 @@ h1, h2, .serif { font-family: "Lora", Georgia, serif; }
 .exl-btn-green:hover { background: #106049; }
 .exl-btn:disabled { opacity: .45; cursor: not-allowed; }
 .exl-btn-sm { padding: 7px 13px; font-size: 13px; border-radius: 9px; }
+/* Botón flotante "＋ Agregar libro" (Punto 2) */
+.exl-fab {
+  position: fixed; right: 22px; bottom: 22px; z-index: 40;
+  border-radius: 999px; padding: 13px 20px; font-size: 14.5px;
+  box-shadow: 0 10px 26px rgba(164, 74, 44, .38);
+}
+.exl-fab:hover { background: var(--terra-dark); }
 
 /* Navegación entre páginas (Biblioteca / Calendario) */
 .exl-nav { display: flex; gap: 4px; background: #efe6d4; border-radius: 11px; padding: 4px; flex: none; }
@@ -364,7 +371,8 @@ h1, h2, .serif { font-family: "Lora", Georgia, serif; }
   .exl-modal-title h2 { font-size: 23px; }
   .exl-progress-actions .exl-input { width: 96px; }
   .exl-footer { padding: 14px; flex-direction: column; gap: 4px; margin-top: 18px; }
-  .exl-toast { left: 12px; right: 12px; transform: none; }
+  .exl-toast { left: 12px; right: 12px; bottom: 88px; transform: none; }
+  .exl-fab { right: 14px; bottom: 14px; padding: 12px 17px; }
 }
 @media (max-width: 380px) {
   .exl-brand p { display: none; }
