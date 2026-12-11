@@ -306,6 +306,27 @@ h1, h2, .serif { font-family: "Lora", Georgia, serif; }
 .exl-kpi { background: var(--terra-soft); border-radius: 10px; padding: 9px 13px; font-size: 12px; color: #7a4a33; }
 .exl-kpi b { display: block; font-size: 16px; color: var(--terra-dark); }
 
+/* ---------- Registro de sesiones (Punto 6) ---------- */
+.exl-sessions-table-wrap {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); overflow-x: auto;
+}
+.exl-sessions-table { width: 100%; border-collapse: collapse; min-width: 800px; font-size: 13.5px; }
+.exl-sessions-table th {
+  text-align: left; font-size: 11px; font-weight: 800; letter-spacing: .08em;
+  color: var(--muted); text-transform: uppercase; background: var(--card-2);
+  padding: 12px 16px; border-bottom: 1px solid var(--line); white-space: nowrap;
+}
+.exl-sessions-table td { padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.exl-sessions-table tbody tr:last-child td { border-bottom: 0; }
+.exl-sessions-table tbody tr:hover { background: var(--card-2); }
+.exl-session-book-link { color: var(--terra-dark); font-weight: 700; text-decoration: none; }
+.exl-session-book-link:hover { text-decoration: underline; }
+.exl-session-free { color: var(--muted); font-style: italic; }
+.exl-session-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.exl-avance-delta { color: var(--muted); font-size: 12.5px; }
+.exl-sessions-note { color: var(--muted); font-size: 13px; margin-top: 12px; }
+
 /* ---------- Modal / ficha ---------- */
 .exl-overlay {
   position: fixed; inset: 0; background: rgba(43, 30, 18, .52); z-index: 60;

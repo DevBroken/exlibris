@@ -134,11 +134,26 @@ export function formatDateISO(iso: string): string {
   });
 }
 
+/** Fecha + hora para ISO datetime de sesión (Punto 6); "" = "—". */
+export function formatDateTimeISO(iso: string): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString("es-ES", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 export const emptyTimer = (): TimerState => ({
   bookId: null,
   elapsed: 0,
   running: false,
   startedAt: null,
+  sessionStartedAt: null,
   markedUnit: "",
 });
 
@@ -250,21 +265,46 @@ export function seedStore(): Store {
     },
   ];
 
+  // Sesiones de ejemplo con inicio/fin (Punto 6): terminan a la hora dada y
+  // duran `seconds`, así la tabla /sesiones/ se ve completa en la demo.
+  const ses = (
+    bookId: string | null,
+    daysAgo: number,
+    hour: number,
+    minute: number,
+    seconds: number,
+    unitValue: number | null,
+  ) => {
+    const date = daysAgoISO(daysAgo);
+    const [y, m, d] = date.split("-").map(Number);
+    const end = new Date(y, m - 1, d, hour, minute, 0);
+    const start = new Date(end.getTime() - seconds * 1000);
+    return {
+      id: uid(),
+      bookId,
+      date,
+      seconds,
+      unitValue,
+      startedAt: start.toISOString(),
+      endedAt: end.toISOString(),
+    };
+  };
+
   return {
     books,
     collections: [],
     sessions: [
-      { id: uid(), bookId: "libro-atomicos", date: daysAgoISO(21), seconds: 45 * 60, unitValue: 2 },
-      { id: uid(), bookId: "libro-atomicos", date: daysAgoISO(18), seconds: 60 * 60, unitValue: 6 },
-      { id: uid(), bookId: "libro-atomicos", date: daysAgoISO(12), seconds: 35 * 60, unitValue: 11 },
-      { id: uid(), bookId: "libro-atomicos", date: daysAgoISO(8), seconds: 50 * 60, unitValue: 15 },
-      { id: uid(), bookId: "libro-atomicos", date: daysAgoISO(2), seconds: 60 * 60, unitValue: 20 },
-      { id: uid(), bookId: "libro-sombra", date: daysAgoISO(9), seconds: 40 * 60, unitValue: 38 },
-      { id: uid(), bookId: "libro-sombra", date: daysAgoISO(6), seconds: 25 * 60, unitValue: 96 },
-      { id: uid(), bookId: "libro-sombra", date: daysAgoISO(4), seconds: 15 * 60, unitValue: 143 },
-      { id: uid(), bookId: "libro-sombra", date: daysAgoISO(1), seconds: 10 * 60, unitValue: 214 },
-      { id: uid(), bookId: null, date: daysAgoISO(3), seconds: 20 * 60, unitValue: null },
-      { id: uid(), bookId: null, date: todayISO(), seconds: 15 * 60, unitValue: null },
+      ses("libro-atomicos", 21, 18, 30, 45 * 60, 2),
+      ses("libro-atomicos", 18, 19, 0, 60 * 60, 6),
+      ses("libro-atomicos", 12, 17, 45, 35 * 60, 11),
+      ses("libro-atomicos", 8, 21, 10, 50 * 60, 15),
+      ses("libro-atomicos", 2, 20, 15, 60 * 60, 20),
+      ses("libro-sombra", 9, 18, 0, 40 * 60, 38),
+      ses("libro-sombra", 6, 19, 30, 25 * 60, 96),
+      ses("libro-sombra", 4, 17, 20, 15 * 60, 143),
+      ses("libro-sombra", 1, 22, 5, 10 * 60, 214),
+      ses(null, 3, 12, 0, 20 * 60, null),
+      ses(null, 0, 9, 15, 15 * 60, null),
     ],
     timer: emptyTimer(),
   };
@@ -284,7 +324,14 @@ export function loadStore(): Store {
         collectionId: typeof b.collectionId === "string" ? b.collectionId : null,
       })),
       collections: Array.isArray(parsed.collections) ? parsed.collections : [],
-      sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+      // Sesiones previas al Punto 6: sin hora de inicio/fin ("" = solo fecha).
+      sessions: Array.isArray(parsed.sessions)
+        ? parsed.sessions.map((s) => ({
+            ...s,
+            startedAt: typeof s.startedAt === "string" ? s.startedAt : "",
+            endedAt: typeof s.endedAt === "string" ? s.endedAt : "",
+          }))
+        : [],
       timer: { ...emptyTimer(), ...(parsed.timer ?? {}) },
     };
   } catch {

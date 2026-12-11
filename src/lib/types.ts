@@ -34,6 +34,12 @@ export interface ReadingSession {
   seconds: number;
   /** Página/capítulo marcado al registrar la sesión (opcional). */
   unitValue: number | null;
+  /**
+   * Inicio/fin reales de la sesión (ISO datetime, Punto 6).
+   * "" en sesiones anteriores a esta mejora (solo se conoce `date`).
+   */
+  startedAt: string;
+  endedAt: string;
 }
 
 /** Grupo de libros (Punto 5): ej. «Harry Potter» para juntar la saga. */
@@ -69,6 +75,8 @@ export interface TimerState {
   running: boolean;
   /** Timestamp (ms) en el que arrancó el tramo en curso. */
   startedAt: number | null;
+  /** Timestamp (ms) del primer ▶ de esta sesión (desde 0); null = sin sesión en curso. */
+  sessionStartedAt: number | null;
   /** Página/capítulo que el usuario escribió para marcar. */
   markedUnit: string;
 }

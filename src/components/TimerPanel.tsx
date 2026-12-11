@@ -6,8 +6,17 @@ interface TimerPanelProps {
   books: Book[];
   timer: TimerState;
   onTimerChange: (timer: TimerState) => void;
-  /** Registra la sesión: suma el tiempo y, si hay libro y unidad marcada, avanza el progreso. */
-  onRegister: (bookId: string | null, seconds: number, unitValue: number | null) => void;
+  /**
+   * Registra la sesión: suma el tiempo y, si hay libro y unidad marcada, avanza el progreso.
+   * startedAt/endedAt = inicio/fin reales (ISO) para el registro de sesiones (Punto 6).
+   */
+  onRegister: (
+    bookId: string | null,
+    seconds: number,
+    unitValue: number | null,
+    startedAt?: string | null,
+    endedAt?: string | null,
+  ) => void;
 }
 
 export default function TimerPanel({ books, timer, onTimerChange, onRegister }: TimerPanelProps) {
@@ -25,7 +34,13 @@ export default function TimerPanel({ books, timer, onTimerChange, onRegister }: 
   const selectedBook = books.find((b) => b.id === timer.bookId) ?? null;
 
   const start = () =>
-    onTimerChange({ ...timer, running: true, startedAt: Date.now() });
+    onTimerChange({
+      ...timer,
+      running: true,
+      startedAt: Date.now(),
+      // El inicio de la sesión es el primer ▶ desde 0; al reanudar tras pausa se conserva.
+      sessionStartedAt: timer.sessionStartedAt ?? Date.now(),
+    });
 
   const pause = () =>
     onTimerChange({
@@ -36,7 +51,7 @@ export default function TimerPanel({ books, timer, onTimerChange, onRegister }: 
     });
 
   const reset = () =>
-    onTimerChange({ ...timer, elapsed: 0, running: false, startedAt: null, markedUnit: "" });
+    onTimerChange({ ...timer, elapsed: 0, running: false, startedAt: null, sessionStartedAt: null, markedUnit: "" });
 
   const register = () => {
     const seconds = Math.floor(elapsed);
@@ -44,8 +59,13 @@ export default function TimerPanel({ books, timer, onTimerChange, onRegister }: 
     const parsed = parseInt(timer.markedUnit, 10);
     const unitValue =
       selectedBook && Number.isFinite(parsed) ? Math.max(0, parsed) : null;
-    onRegister(timer.bookId, seconds, unitValue);
-    onTimerChange({ ...timer, elapsed: 0, running: false, startedAt: null, markedUnit: "" });
+    const ended = new Date();
+    const started =
+      timer.sessionStartedAt != null
+        ? new Date(timer.sessionStartedAt)
+        : new Date(ended.getTime() - seconds * 1000);
+    onRegister(timer.bookId, seconds, unitValue, started.toISOString(), ended.toISOString());
+    onTimerChange({ ...timer, elapsed: 0, running: false, startedAt: null, sessionStartedAt: null, markedUnit: "" });
   };
 
   return (

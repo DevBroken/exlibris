@@ -47,6 +47,7 @@ async function readState(pool: Pool): Promise<Store | null> {
   const sessionsRes = await pool.query<{
     id: string; book_id: string | null; session_date: string;
     seconds: number; unit_value: number | null;
+    started_at?: string | null; ended_at?: string | null;
   }>("select * from reading_sessions order by sort_order asc");
 
   const books: Book[] = booksRes.rows.map((b) => ({
@@ -83,6 +84,7 @@ async function readState(pool: Pool): Promise<Store | null> {
     })),
     sessions: sessionsRes.rows.map((s) => ({
       id: s.id, bookId: s.book_id, date: s.session_date, seconds: s.seconds, unitValue: s.unit_value,
+      startedAt: s.started_at ?? "", endedAt: s.ended_at ?? "",
     })),
     timer: { ...emptyTimer(), ...(timerSetting as object | undefined) },
   };
@@ -136,9 +138,9 @@ async function replaceState(pool: Pool, state: Store): Promise<void> {
 
     for (const [i, s] of state.sessions.entries()) {
       await client.query(
-        `insert into reading_sessions (id, book_id, session_date, seconds, unit_value, sort_order)
-         values ($1,$2,$3,$4,$5,$6)`,
-        [s.id, s.bookId, s.date, s.seconds, s.unitValue, i],
+        `insert into reading_sessions (id, book_id, session_date, seconds, unit_value, started_at, ended_at, sort_order)
+         values ($1,$2,$3,$4,$5,$6,$7,$8)`,
+        [s.id, s.bookId, s.date, s.seconds, s.unitValue, s.startedAt ?? "", s.endedAt ?? "", i],
       );
     }
 

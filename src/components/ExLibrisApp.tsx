@@ -96,13 +96,21 @@ export default function ExLibrisApp() {
     }));
 
   /* ---------- sesiones / cronómetro ---------- */
-  const registerSession = (bookId: string | null, seconds: number, unitValue: number | null) => {
+  const registerSession = (
+    bookId: string | null,
+    seconds: number,
+    unitValue: number | null,
+    startedAtIso?: string | null,
+    endedAtIso?: string | null,
+  ) => {
     const session: ReadingSession = {
       id: uid(),
       bookId,
       date: todayISO(),
       seconds,
       unitValue,
+      startedAt: startedAtIso ?? "",
+      endedAt: endedAtIso ?? "",
     };
     update((s) => {
       let books = s.books;
@@ -354,6 +362,7 @@ export default function ExLibrisApp() {
           <nav className="exl-nav" aria-label="Páginas">
             <span className="active" aria-current="page">Biblioteca</span>
             <a href="/calendario/">Calendario</a>
+            <a href="/sesiones/">Sesiones</a>
           </nav>
 
         </div>

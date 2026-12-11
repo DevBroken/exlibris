@@ -65,8 +65,14 @@ create table if not exists reading_sessions (
   session_date text not null,
   seconds      integer not null check (seconds >= 0),
   unit_value   integer,
+  -- Inicio/fin reales ISO (Punto 6); '' en sesiones anteriores a la mejora.
+  started_at   text not null default '',
+  ended_at     text not null default '',
   sort_order   integer not null default 0
 );
+
+alter table reading_sessions add column if not exists started_at text not null default '';
+alter table reading_sessions add column if not exists ended_at text not null default '';
 
 create table if not exists app_settings (
   key   text primary key,

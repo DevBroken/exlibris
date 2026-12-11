@@ -57,6 +57,7 @@ export default function CalendarApp() {
           <nav className="exl-nav" aria-label="Páginas" style={{ marginLeft: "auto" }}>
             <a href="/">Biblioteca</a>
             <span className="active" aria-current="page">Calendario</span>
+            <a href="/sesiones/">Sesiones</a>
           </nav>
         </div>
       </header>
