@@ -1,0 +1,22 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import ExLibrisApp from "@/components/ExLibrisApp";
+
+// El shell se prerenderiza; la isla React trae su estado desde /api/state
+// (Neon Postgres) en el cliente.
+export const prerender = true;
+---
+
+<Layout>
+  {
+    /* Isla React (client:only): el estado vive en Neon Postgres y llega
+       desde /api/state en el cliente, así que no hay HTML útil que
+       renderizar en el servidor. */
+  }
+  <ExLibrisApp client:only="react" />
+  <noscript>
+    <p style="padding:24px;text-align:center">
+      ExLibris necesita JavaScript para cargar tu biblioteca.
+    </p>
+  </noscript>
+</Layout>

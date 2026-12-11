@@ -1,0 +1,250 @@
+import type {
+  Book,
+  HighlightColor,
+  Status,
+  Store,
+  TimerState,
+  UnitType,
+} from "./types";
+
+export const STORE_KEY = "exlibris-store-v1";
+
+export const uid = () =>
+  `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
+
+export const todayISO = () => {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
+export const daysAgoISO = (days: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
+/** El estado se deriva del avance: nunca se guarda como dato separado. */
+export function bookStatus(book: Pick<Book, "current" | "total">): Status {
+  if (book.total > 0 && book.current >= book.total) return "leido";
+  if (book.current > 0) return "leyendo";
+  return "pendiente";
+}
+
+export const unitLabel = (unit: UnitType, n: number) =>
+  n === 1
+    ? unit === "paginas"
+      ? "pág."
+      : "cap."
+    : unit === "paginas"
+      ? "págs."
+      : "caps.";
+
+export const unitFull = (unit: UnitType) =>
+  unit === "paginas" ? "Por Páginas" : "Por Capítulos";
+
+/** Ej: "Pág. 214" / "Cap. 3" */
+export const locationLabel = (unit: UnitType, n: number) =>
+  `${unit === "paginas" ? "Pág." : "Cap."} ${n}`;
+
+export function progressPct(book: Book): number {
+  if (book.total <= 0) return 0;
+  return Math.min(100, Math.round((book.current / book.total) * 100));
+}
+
+export const STATUS_LABEL: Record<Status, string> = {
+  pendiente: "PENDIENTE",
+  leyendo: "LEYENDO",
+  leido: "LEÍDO",
+};
+
+export const HIGHLIGHT_COLORS: Record<
+  HighlightColor,
+  { bg: string; border: string; chip: string; hex: string }
+> = {
+  amarillo: { bg: "#fdf3cf", border: "#e5c84f", chip: "#f7dd7e", hex: "#f2d24b" },
+  rosa: { bg: "#fde3ea", border: "#ef9db8", chip: "#f9bfd2", hex: "#f49ac1" },
+  verde: { bg: "#def5e6", border: "#7fce9e", chip: "#a9e6c0", hex: "#7fd6a4" },
+  celeste: { bg: "#ddeffd", border: "#8fc3f0", chip: "#b3d9fa", hex: "#8fc3f0" },
+  violeta: { bg: "#ece4fd", border: "#bda6f2", chip: "#d3c2f9", hex: "#bda6f2" },
+};
+
+export function formatClock(totalSeconds: number): string {
+  const s = Math.max(0, Math.floor(totalSeconds));
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
+}
+
+/** "1h 30m", "5h 0m", "42m", "30s" */
+export function formatDuration(totalSeconds: number): string {
+  const s = Math.max(0, Math.round(totalSeconds));
+  if (s < 60) return `${s}s`;
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+export function formatDateISO(iso: string): string {
+  if (!iso) return "—";
+  const [y, m, d] = iso.split("-").map(Number);
+  if (!y || !m || !d) return iso;
+  return new Date(y, m - 1, d).toLocaleDateString("es-ES", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+export const emptyTimer = (): TimerState => ({
+  bookId: null,
+  elapsed: 0,
+  running: false,
+  startedAt: null,
+  markedUnit: "",
+});
+
+/** Datos de ejemplo (los de las capturas) para que la primera visita se vea completa. */
+export function seedStore(): Store {
+  const books: Book[] = [
+    {
+      id: "libro-sombra",
+      title: "La sombra del viento",
+      author: "Carlos Ruiz Zafón",
+      unit: "paginas",
+      total: 576,
+      current: 214,
+      rating: 0,
+      startDate: daysAgoISO(9),
+      endDate: "",
+      createdAt: daysAgoISO(9),
+      highlights: [
+        {
+          id: uid(),
+          text: "Cada libro, cada tomo que ves, tiene alma. El alma de quien lo escribió, y el alma de quienes lo leyeron y vivieron y soñaron con él.",
+          location: "Pág. 12",
+          color: "amarillo",
+          createdAt: daysAgoISO(6),
+        },
+        {
+          id: uid(),
+          text: "Los libros son espejos: solo se ve en ellos lo que uno ya lleva dentro.",
+          location: "Pág. 41",
+          color: "celeste",
+          createdAt: daysAgoISO(4),
+        },
+      ],
+      notes: [
+        {
+          id: uid(),
+          unitNumber: 12,
+          title: "El Cementerio de los Libros Olvidados",
+          comment:
+            "La escena en la que Daniel entra al cementerio es preciosa. Me atrapó desde el primer capítulo: ese aire gótico y el misterio del libro maldito.",
+          rating: 5,
+          date: daysAgoISO(6),
+          createdAt: daysAgoISO(6),
+        },
+        {
+          id: uid(),
+          unitNumber: 214,
+          title: "El inspector Fermo",
+          comment:
+            "El ritmo baja un poco en esta parte, pero la aparición del inspector le devuelve tensión a la historia.",
+          rating: 4,
+          date: daysAgoISO(1),
+          createdAt: daysAgoISO(1),
+        },
+      ],
+    },
+    {
+      id: "libro-atomicos",
+      title: "Hábitos Atómicos",
+      author: "James Clear",
+      unit: "capitulos",
+      total: 20,
+      current: 20,
+      rating: 5,
+      startDate: daysAgoISO(21),
+      endDate: daysAgoISO(2),
+      createdAt: daysAgoISO(21),
+      highlights: [
+        {
+          id: uid(),
+          text: "No te elevas al nivel de tus metas, caes al nivel de tus sistemas.",
+          location: "Cap. 1",
+          color: "verde",
+          createdAt: daysAgoISO(18),
+        },
+      ],
+      notes: [
+        {
+          id: uid(),
+          unitNumber: 20,
+          title: "Cierre del libro",
+          comment:
+            "Me quedo con la idea de identidad: cada hábito es un voto a favor de la persona que quiero ser. Lo voy a releer en unos meses.",
+          rating: 5,
+          date: daysAgoISO(2),
+          createdAt: daysAgoISO(2),
+        },
+      ],
+    },
+    {
+      id: "libro-pendiente",
+      title: "El nombre del viento",
+      author: "Patrick Rothfuss",
+      unit: "paginas",
+      total: 662,
+      current: 0,
+      rating: 0,
+      startDate: "",
+      endDate: "",
+      createdAt: daysAgoISO(3),
+      highlights: [],
+      notes: [],
+    },
+  ];
+
+  return {
+    books,
+    sessions: [
+      { id: uid(), bookId: "libro-atomicos", date: daysAgoISO(21), seconds: 45 * 60, unitValue: 2 },
+      { id: uid(), bookId: "libro-atomicos", date: daysAgoISO(18), seconds: 60 * 60, unitValue: 6 },
+      { id: uid(), bookId: "libro-atomicos", date: daysAgoISO(12), seconds: 35 * 60, unitValue: 11 },
+      { id: uid(), bookId: "libro-atomicos", date: daysAgoISO(8), seconds: 50 * 60, unitValue: 15 },
+      { id: uid(), bookId: "libro-atomicos", date: daysAgoISO(2), seconds: 60 * 60, unitValue: 20 },
+      { id: uid(), bookId: "libro-sombra", date: daysAgoISO(9), seconds: 40 * 60, unitValue: 38 },
+      { id: uid(), bookId: "libro-sombra", date: daysAgoISO(6), seconds: 25 * 60, unitValue: 96 },
+      { id: uid(), bookId: "libro-sombra", date: daysAgoISO(4), seconds: 15 * 60, unitValue: 143 },
+      { id: uid(), bookId: "libro-sombra", date: daysAgoISO(1), seconds: 10 * 60, unitValue: 214 },
+      { id: uid(), bookId: null, date: daysAgoISO(3), seconds: 20 * 60, unitValue: null },
+      { id: uid(), bookId: null, date: todayISO(), seconds: 15 * 60, unitValue: null },
+    ],
+    timer: emptyTimer(),
+  };
+}
+
+export function loadStore(): Store {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return seedStore();
+    const parsed = JSON.parse(raw) as Store;
+    if (!parsed || !Array.isArray(parsed.books)) return seedStore();
+    return {
+      books: parsed.books,
+      sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+      timer: { ...emptyTimer(), ...(parsed.timer ?? {}) },
+    };
+  } catch {
+    return seedStore();
+  }
+}
+
+export function saveStore(store: Store) {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(store));
+  } catch {
+    /* almacenamiento lleno o bloqueado: la app sigue en memoria */
+  }
+}

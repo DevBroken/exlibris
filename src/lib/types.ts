@@ -1,0 +1,65 @@
+export type UnitType = "paginas" | "capitulos";
+export type Status = "pendiente" | "leyendo" | "leido";
+
+export interface Highlight {
+  id: string;
+  text: string;
+  /** Ej: "Pág. 12" o "Cap. 3" (texto libre, opcional). */
+  location: string;
+  color: HighlightColor;
+  createdAt: string;
+}
+
+export type HighlightColor = "amarillo" | "rosa" | "verde" | "celeste" | "violeta";
+
+export interface ChapterNote {
+  id: string;
+  /** Número de página/capítulo al que pertenece la nota. */
+  unitNumber: number;
+  title: string;
+  comment: string;
+  rating: number; // 0 = sin calificar, 1..5
+  date: string; // YYYY-MM-DD
+  createdAt: string;
+}
+
+export interface ReadingSession {
+  id: string;
+  bookId: string | null; // null = lectura libre
+  date: string; // YYYY-MM-DD
+  seconds: number;
+  /** Página/capítulo marcado al registrar la sesión (opcional). */
+  unitValue: number | null;
+}
+
+export interface Book {
+  id: string;
+  title: string;
+  author: string;
+  unit: UnitType;
+  total: number;
+  current: number;
+  rating: number; // calificación general 0..5
+  startDate: string; // YYYY-MM-DD o ""
+  endDate: string; // YYYY-MM-DD o ""
+  createdAt: string;
+  highlights: Highlight[];
+  notes: ChapterNote[];
+}
+
+export interface TimerState {
+  bookId: string | null;
+  /** Segundos acumulados antes del tramo en curso. */
+  elapsed: number;
+  running: boolean;
+  /** Timestamp (ms) en el que arrancó el tramo en curso. */
+  startedAt: number | null;
+  /** Página/capítulo que el usuario escribió para marcar. */
+  markedUnit: string;
+}
+
+export interface Store {
+  books: Book[];
+  sessions: ReadingSession[];
+  timer: TimerState;
+}

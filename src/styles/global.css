@@ -1,0 +1,354 @@
+@import "@fontsource-variable/inter";
+@import "@fontsource/lora/400.css";
+@import "@fontsource/lora/500.css";
+@import "@fontsource/lora/600.css";
+@import "@fontsource/lora/700.css";
+@import "@fontsource/lora/400-italic.css";
+@import "@fontsource/lora/500-italic.css";
+
+:root {
+  --bg: #f6f1e7;
+  --card: #fffdf8;
+  --card-2: #fbf7ee;
+  --ink: #2b2118;
+  --muted: #8a7a68;
+  --line: #e9dfce;
+  --terra: #bc5633;
+  --terra-dark: #a44a2c;
+  --terra-soft: #f4e3d8;
+  --green: #157a5b;
+  --green-soft: #dcf0e6;
+  --amber: #b7791f;
+  --amber-soft: #f7ecd2;
+  --radius: 16px;
+  --shadow: 0 1px 2px rgba(60, 40, 20, 0.05), 0 8px 24px rgba(60, 40, 20, 0.05);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Inter Variable", Inter, system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, .serif { font-family: "Lora", Georgia, serif; }
+
+::selection { background: #f0c9ad; }
+
+/* ---------- App shell ---------- */
+.exl-shell { min-height: 100vh; display: flex; flex-direction: column; }
+.exl-topbar {
+  background: var(--card); border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 30;
+}
+.exl-topbar-in {
+  max-width: 1220px; margin: 0 auto; padding: 14px 22px;
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+}
+.exl-brand { display: flex; align-items: center; gap: 12px; margin-right: auto; }
+.exl-logo {
+  width: 42px; height: 42px; border-radius: 11px; background: var(--terra);
+  display: grid; place-items: center; color: #fff; font-size: 20px; flex: none;
+}
+.exl-brand h1 { font-size: 25px; line-height: 1; margin: 0; font-weight: 700; }
+.exl-brand p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+.exl-stats {
+  display: flex; align-items: stretch; background: var(--card-2);
+  border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+}
+.exl-stat { padding: 7px 20px; text-align: center; }
+.exl-stat + .exl-stat { border-left: 1px solid var(--line); }
+.exl-stat b { display: block; font-size: 17px; line-height: 1.1; }
+.exl-stat b.terra { color: var(--terra); }
+.exl-stat b.amber { color: var(--amber); }
+.exl-stat span { font-size: 9.5px; letter-spacing: .14em; color: var(--muted); font-weight: 600; }
+.exl-btn {
+  border: 1px solid transparent; border-radius: 10px; padding: 10px 18px;
+  font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; gap: 8px;
+  transition: transform .08s ease, background .15s ease, opacity .15s ease; background: var(--card-2);
+}
+.exl-btn:active { transform: scale(.97); }
+.exl-btn-primary { background: var(--terra); color: #fff; }
+.exl-btn-primary:hover { background: var(--terra-dark); }
+.exl-btn-dark { background: #241a12; color: #fff; }
+.exl-btn-dark:hover { background: #3a2a1c; }
+.exl-btn-ghost { border-color: var(--line); background: var(--card); }
+.exl-btn-ghost:hover { background: var(--card-2); }
+.exl-btn-green { background: var(--green); color: #fff; }
+.exl-btn-green:hover { background: #106049; }
+.exl-btn:disabled { opacity: .45; cursor: not-allowed; }
+.exl-btn-sm { padding: 7px 13px; font-size: 13px; border-radius: 9px; }
+
+/* Navegación entre páginas (Biblioteca / Calendario) */
+.exl-nav { display: flex; gap: 4px; background: #efe6d4; border-radius: 11px; padding: 4px; flex: none; }
+.exl-nav a, .exl-nav .active {
+  padding: 7px 15px; border-radius: 8px; font-weight: 700; font-size: 13px;
+  color: #6d5c48; text-decoration: none; white-space: nowrap;
+}
+.exl-nav a:hover { color: var(--ink); }
+.exl-nav .active { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(60,40,20,.12); }
+.exl-brand-link { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+
+.exl-main { max-width: 1220px; width: 100%; margin: 0 auto; padding: 22px; flex: 1; }
+
+/* Aviso del deploy público (DEMO_MODE) */
+.exl-demo-banner {
+  background: var(--terra-soft); border: 1px solid #e3bda6; color: #7a3b22;
+  border-radius: 12px; padding: 11px 18px; margin-bottom: 16px;
+  font-size: 13.5px; font-weight: 600; text-align: center;
+}
+.exl-footer {
+  border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px;
+  padding: 16px 22px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  max-width: 1220px; margin: 26px auto 0; width: 100%;
+}
+.exl-footer em { font-family: "Lora", Georgia, serif; }
+
+/* ---------- Timer ---------- */
+.exl-timer {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 20px 22px;
+  display: grid; align-items: center; gap: 14px 22px;
+  grid-template-columns: minmax(200px, .85fr) minmax(230px, 1.15fr) auto minmax(172px, auto);
+  grid-template-areas: "info book clock actions";
+}
+.exl-timer-info { grid-area: info; display: flex; gap: 14px; align-items: center; min-width: 0; }
+.exl-timer-icon {
+  width: 52px; height: 52px; border-radius: 14px; background: #f8ecc4; color: #a8761b;
+  display: grid; place-items: center; font-size: 24px; flex: none;
+}
+.exl-timer-info h2 { margin: 0; font-size: 20px; }
+.exl-timer-info p { margin: 3px 0 0; font-size: 13px; color: var(--muted); max-width: 220px; line-height: 1.35; }
+.exl-timer-book { grid-area: book; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.exl-select, .exl-input, .exl-textarea {
+  background: #fff; border: 1px solid #ddd2bd; border-radius: 10px; padding: 10px 13px;
+  font-size: 14px; outline: none; width: 100%;
+}
+.exl-select:focus, .exl-input:focus, .exl-textarea:focus { border-color: var(--terra); box-shadow: 0 0 0 3px rgba(188,86,51,.15); }
+.exl-select { width: 100%; color: #4c3f31; }
+.exl-clock {
+  grid-area: clock;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-weight: 800;
+  font-size: 30px; letter-spacing: .04em; background: var(--card-2); border: 1px solid var(--line);
+  border-radius: 12px; padding: 8px 20px; min-width: 168px; text-align: center; font-variant-numeric: tabular-nums;
+}
+.exl-clock.running { border-color: var(--terra); color: var(--terra-dark); }
+.exl-timer-actions { grid-area: actions; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.exl-timer-actions .exl-btn { justify-content: center; }
+.exl-timer-actions-row { display: flex; gap: 8px; }
+.exl-timer-actions-row .exl-btn { flex: 1; }
+.exl-page-mark { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.exl-page-mark .exl-input { width: 96px; flex: none; margin-left: auto; padding: 8px 10px; }
+.exl-page-hint { font-size: 12px; color: var(--muted); }
+
+/* ---------- Toolbar / filtros ---------- */
+.exl-toolbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 24px 0 18px; }
+.exl-tabs { display: flex; background: #efe6d4; border-radius: 11px; padding: 4px; gap: 2px; }
+.exl-tab {
+  border: 0; background: transparent; padding: 8px 16px; border-radius: 8px; font-weight: 600;
+  font-size: 13.5px; color: #6d5c48;
+}
+.exl-tab.active { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(60,40,20,.12); }
+.exl-tab .n { font-size: 11px; opacity: .65; }
+.exl-search { margin-left: auto; position: relative; width: min(330px, 100%); }
+.exl-search span.ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.exl-search .exl-input { padding-left: 36px; border-radius: 11px; }
+
+/* ---------- Book cards ---------- */
+.exl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+.exl-book {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column;
+}
+.exl-book-bar { height: 7px; }
+.exl-book-body { padding: 18px 20px 14px; flex: 1; display: flex; flex-direction: column; }
+.exl-book-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.badge {
+  font-size: 10.5px; font-weight: 800; letter-spacing: .08em; padding: 4px 10px; border-radius: 999px;
+}
+.badge-leyendo { background: var(--amber-soft); color: #8a5d10; }
+.badge-leido { background: var(--green-soft); color: var(--green); }
+.badge-pendiente { background: #ece5d6; color: #77644c; }
+.unit-tag { font-size: 11.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; background: var(--card-2); }
+.exl-book h3 { font-family: "Lora", Georgia, serif; font-size: 22px; margin: 12px 0 2px; line-height: 1.15; }
+.exl-author { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+.exl-progress-meta { display: flex; justify-content: space-between; font-size: 13px; color: #5d4c39; margin-bottom: 7px; }
+.exl-progress-meta b { color: var(--ink); }
+.exl-bar { height: 9px; border-radius: 999px; background: #efe6d4; overflow: hidden; }
+.exl-bar > i { display: block; height: 100%; border-radius: 999px; transition: width .45s ease; }
+.exl-stars { color: #c08a2d; letter-spacing: 2px; font-size: 15px; min-height: 20px; }
+.exl-stars .off { color: #ddd2bd; }
+.exl-card-actions { display: flex; gap: 9px; margin-top: 14px; flex-wrap: wrap; }
+.exl-step-btn {
+  flex: 1; border: 1px solid var(--line); background: var(--card-2); border-radius: 9px;
+  padding: 8px 6px; font-weight: 700; font-size: 13px; min-width: 92px;
+}
+.exl-step-btn:hover { background: var(--terra-soft); border-color: #e3bda6; }
+.exl-step-btn:disabled { opacity: .45; cursor: not-allowed; }
+.exl-note-btn {
+  border: 1px solid var(--terra); color: var(--terra-dark); background: #fff; border-radius: 9px;
+  padding: 8px 12px; font-weight: 700; font-size: 13px;
+}
+.exl-note-btn:hover { background: var(--terra-soft); }
+.exl-book-foot {
+  border-top: 1px solid var(--line); padding: 11px 20px; display: flex; align-items: center; gap: 16px;
+  font-size: 13px; color: var(--muted); background: var(--card-2);
+}
+.exl-open { margin-left: auto; border: 0; background: none; color: var(--terra-dark); font-weight: 800; font-size: 13.5px; padding: 2px; }
+.exl-open:hover { text-decoration: underline; }
+
+/* ---------- Calendar ---------- */
+.exl-section-title { font-size: 22px; margin: 34px 0 4px; }
+.exl-section-sub { color: var(--muted); font-size: 13.5px; margin: 0 0 16px; }
+.exl-cal-wrap {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 20px 22px; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, .9fr); gap: 26px;
+}
+@media (max-width: 860px) { .exl-cal-wrap { grid-template-columns: 1fr; } }
+.exl-cal-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.exl-cal-head h3 { margin: 0; font-size: 19px; }
+.exl-cal-nav { border: 1px solid var(--line); background: var(--card-2); width: 34px; height: 34px; border-radius: 9px; font-weight: 800; }
+.exl-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.exl-cal-dow { text-align: center; font-size: 11px; font-weight: 800; letter-spacing: .08em; color: var(--muted); padding: 4px 0; }
+.exl-day {
+  border: 1px solid transparent; border-radius: 11px; min-height: 62px; padding: 7px 8px; text-align: left;
+  background: var(--card-2); position: relative; display: flex; flex-direction: column; gap: 3px;
+}
+.exl-day.out { opacity: .32; }
+.exl-day:hover { border-color: #dccdb2; }
+.exl-day.selected { border-color: var(--terra); box-shadow: 0 0 0 2px rgba(188,86,51,.2); }
+.exl-day.today .dnum { background: var(--terra); color: #fff; }
+.exl-day .dnum { font-weight: 800; font-size: 13px; width: 23px; height: 23px; display: grid; place-items: center; border-radius: 999px; }
+.exl-day .dmin { font-size: 10.5px; font-weight: 700; color: var(--terra-dark); }
+.exl-day .heat { position: absolute; left: 8px; right: 8px; bottom: 7px; height: 4px; border-radius: 999px; background: rgba(188,86,51,.25); overflow: hidden; }
+.exl-day .heat i { display: block; height: 100%; background: var(--terra); }
+.exl-cal-side h4 { margin: 2px 0 8px; font-size: 16px; }
+.exl-cal-side .muted { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.exl-session-row {
+  display: flex; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--line);
+  border-radius: 10px; background: var(--card-2); margin-bottom: 8px; font-size: 13px;
+}
+.exl-session-row b { display: block; font-size: 13.5px; }
+.exl-session-row span { color: var(--muted); }
+.exl-kpis { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.exl-kpi { background: var(--terra-soft); border-radius: 10px; padding: 9px 13px; font-size: 12px; color: #7a4a33; }
+.exl-kpi b { display: block; font-size: 16px; color: var(--terra-dark); }
+
+/* ---------- Modal / ficha ---------- */
+.exl-overlay {
+  position: fixed; inset: 0; background: rgba(43, 30, 18, .52); z-index: 60;
+  display: grid; place-items: center; padding: 16px; overflow-y: auto;
+}
+.exl-modal {
+  background: var(--card); border-radius: 18px; width: min(760px, 100%); max-height: calc(100vh - 32px);
+  overflow-y: auto; box-shadow: 0 24px 70px rgba(30, 18, 8, .35); margin: auto;
+}
+.exl-modal-head { position: relative; padding: 26px 28px 18px; border-bottom: 1px solid var(--line); }
+.exl-modal-head::before { content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; width: 8px; border-radius: 0 8px 8px 0; background: var(--terra); }
+.exl-modal-title { display: flex; align-items: flex-start; gap: 12px; }
+.exl-modal-title h2 { font-size: 29px; margin: 10px 0 3px; line-height: 1.1; }
+.exl-modal-title .author { color: var(--muted); margin: 0; font-size: 15px; }
+.exl-icon-btn { border: 0; background: transparent; font-size: 17px; color: var(--muted); padding: 6px; border-radius: 8px; }
+.exl-icon-btn:hover { background: var(--card-2); color: var(--ink); }
+.exl-icon-btn.danger:hover { color: #b3261e; background: #fbe9e7; }
+.exl-modal-body { padding: 20px 28px 28px; }
+.exl-progress-box { background: var(--card-2); border: 1px solid var(--line); border-radius: 13px; padding: 16px 18px; }
+.exl-progress-box .row1 { display: flex; justify-content: space-between; align-items: baseline; }
+.exl-progress-box .label { font-size: 11px; font-weight: 800; letter-spacing: .12em; color: #6d5c48; }
+.exl-progress-box .amount { font-weight: 800; color: var(--terra-dark); font-size: 15px; }
+.exl-progress-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; font-size: 13.5px; }
+.exl-progress-actions .exl-input { width: 110px; padding: 9px 12px; }
+.exl-meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 16px; }
+.exl-meta-grid label { font-size: 11px; font-weight: 800; letter-spacing: .1em; color: var(--muted); display: block; margin-bottom: 5px; }
+.exl-tabs2 { display: flex; gap: 26px; border-bottom: 1px solid var(--line); margin: 22px 0 18px; flex-wrap: wrap; }
+.exl-tab2 { border: 0; background: none; padding: 9px 2px; font-weight: 700; font-size: 14.5px; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.exl-tab2.active { color: var(--terra-dark); border-bottom-color: var(--terra); }
+.exl-form-box { background: var(--card-2); border: 1px solid var(--line); border-radius: 13px; padding: 16px 18px; margin-bottom: 18px; }
+.exl-form-box .ftitle { font-size: 11px; font-weight: 800; letter-spacing: .12em; color: #6d5c48; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.color-dots { display: inline-flex; gap: 7px; align-items: center; letter-spacing: 0; }
+.dot { width: 24px; height: 24px; border-radius: 999px; border: 2px solid rgba(0,0,0,.12); padding: 0; }
+.dot.sel { border-color: var(--ink); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
+.exl-form-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+.exl-form-row .exl-input { width: auto; flex: 1; min-width: 180px; }
+.exl-form-row .exl-input.short { max-width: 240px; flex: none; }
+.exl-highlight { border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; border: 1px solid; position: relative; }
+.exl-highlight .htag { font-size: 10px; font-weight: 800; letter-spacing: .1em; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.75); }
+.exl-highlight .hwhere { font-size: 12px; color: var(--muted); margin-left: 8px; }
+.exl-highlight p { font-family: "Lora", Georgia, serif; font-style: italic; font-size: 16.5px; line-height: 1.55; margin: 10px 0 2px; }
+.exl-highlight .del { position: absolute; top: 10px; right: 10px; }
+.exl-note { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; background: #fff; position: relative; }
+.exl-note .nhead { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+.exl-note .nloc { background: var(--amber-soft); color: #8a5d10; font-weight: 800; border-radius: 999px; padding: 3px 10px; font-size: 11.5px; }
+.exl-note h4 { margin: 8px 0 4px; font-size: 16px; }
+.exl-note p { margin: 4px 0 0; font-size: 14px; line-height: 1.55; color: #453627; white-space: pre-wrap; }
+.exl-empty { border: 1.5px dashed #dccdb2; border-radius: 13px; padding: 26px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+/* ---------- Form libro ---------- */
+.exl-field { margin-bottom: 14px; }
+.exl-field label { display: block; font-size: 12px; font-weight: 800; letter-spacing: .08em; color: #6d5c48; margin-bottom: 6px; }
+.exl-field-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 560px) { .exl-field-2 { grid-template-columns: 1fr; } }
+.exl-seg { display: flex; background: #efe6d4; border-radius: 10px; padding: 4px; gap: 2px; }
+.exl-seg button { flex: 1; border: 0; background: transparent; padding: 8px; border-radius: 8px; font-weight: 700; font-size: 13px; color: #6d5c48; }
+.exl-seg button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(60,40,20,.12); }
+.star-input { border: 0; background: none; font-size: 26px; padding: 2px; color: #d9c9a8; line-height: 1; }
+.star-input.on { color: #c08a2d; }
+
+/* toast */
+.exl-toast {
+  position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 90;
+  background: #241a12; color: #fdf6ea; padding: 12px 20px; border-radius: 12px; font-size: 14px;
+  font-weight: 600; box-shadow: 0 12px 34px rgba(30,18,8,.35); max-width: calc(100vw - 32px); text-align: center;
+}
+.exl-loading { text-align: center; padding: 90px 20px; color: var(--muted); font-size: 15px; }
+/* ---------- Responsive ---------- */
+@media (max-width: 1020px) {
+  .exl-timer {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "info info" "book book" "clock actions";
+  }
+  .exl-clock { width: 100%; }
+}
+@media (max-width: 640px) {
+  .exl-main { padding: 14px; }
+  .exl-topbar-in { padding: 12px 14px; gap: 10px; }
+  .exl-brand h1 { font-size: 22px; }
+  .exl-stats { order: 3; width: 100%; }
+  .exl-stat { flex: 1; padding: 7px 6px; }
+  .exl-nav { order: 4; }
+  .exl-timer {
+    grid-template-columns: 1fr;
+    grid-template-areas: "info" "book" "clock" "actions";
+    padding: 16px;
+  }
+  .exl-timer-info p { max-width: none; }
+  .exl-clock { width: 100%; font-size: 26px; padding: 10px 12px; }
+  .exl-toolbar { gap: 10px; margin: 18px 0 14px; }
+  .exl-tabs { overflow-x: auto; max-width: 100%; }
+  .exl-search { margin-left: 0; width: 100%; }
+  .exl-grid { grid-template-columns: minmax(0, 1fr); }
+  .exl-book-body { padding: 16px 16px 12px; }
+  .exl-book-foot { padding: 10px 16px; flex-wrap: wrap; gap: 10px; }
+  .exl-book h3 { font-size: 20px; }
+  .exl-section-title { font-size: 20px; margin-top: 26px; }
+  .exl-cal-wrap { padding: 16px; gap: 18px; }
+  .exl-cal-grid { gap: 4px; }
+  .exl-day { min-height: 50px; padding: 5px 6px; border-radius: 9px; }
+  .exl-day .dnum { font-size: 12px; width: 21px; height: 21px; }
+  .exl-day .dmin { font-size: 9.5px; }
+  .exl-day .heat { left: 6px; right: 6px; bottom: 5px; }
+  .exl-overlay { padding: 8px; }
+  .exl-modal-head { padding: 20px 18px 14px; }
+  .exl-modal-body { padding: 16px 18px 22px; }
+  .exl-modal-title h2 { font-size: 23px; }
+  .exl-progress-actions .exl-input { width: 96px; }
+  .exl-footer { padding: 14px; flex-direction: column; gap: 4px; margin-top: 18px; }
+  .exl-toast { left: 12px; right: 12px; transform: none; }
+}
+@media (max-width: 380px) {
+  .exl-brand p { display: none; }
+  .exl-clock { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
