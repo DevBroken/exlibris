@@ -13,7 +13,7 @@ async function authHeaders(): Promise<Record<string, string>> {
 
 /**
  * Cliente HTTP hacia la API propia (src/pages/api/state.ts).
- * La API del servidor es quien habla con Neon Postgres —
+ * La API del servidor es quien habla con Neon Postgres -
  * el navegador nunca recibe la DATABASE_URL.
  * En modo demo el servidor responde { demo: true, ...ejemplos } y
  * rechaza los PUT (403): acá solo se expone el flag para el banner.

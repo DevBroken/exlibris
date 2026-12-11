@@ -2,7 +2,7 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 import { NEON_AUTH_BASE_URL, NEON_AUTH_JWKS_URL } from "astro:env/server";
 
 /**
- * Verificación de identidad contra Neon Auth (Managed Better Auth) — SOLO servidor.
+ * Verificación de identidad contra Neon Auth (Managed Better Auth) - SOLO servidor.
  *
  * El navegador inicia sesión contra el servicio de Neon Auth y manda su JWT
  * (Authorization: Bearer, 15 min) a nuestra API. Acá se verifica la firma con

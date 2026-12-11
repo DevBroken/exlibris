@@ -5,7 +5,7 @@ import {
 } from "@neon/auth/react/adapters";
 
 /**
- * Cliente de Neon Auth (Managed Better Auth) para el navegador — Punto 7.
+ * Cliente de Neon Auth (Managed Better Auth) para el navegador - Punto 7.
  * La URL del servicio llega desde /api/auth-config/ (según el deploy) y el
  * cliente habla directo con Neon Auth (email + contraseña). La sesión vive en
  * cookies del servicio de auth; para nuestra API se pide un JWT corto

@@ -1,4 +1,4 @@
--- ExLibris — esquema Postgres (Neon) v1
+-- ExLibris - esquema Postgres (Neon) v1
 -- Migración idempotente: se puede correr N veces sin romper nada.
 -- Las fechas se guardan como texto 'YYYY-MM-DD' ('' = sin fecha) para
 -- round-trip exacto con el estado de la app, sin conversiones de Date.

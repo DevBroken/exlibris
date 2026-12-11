@@ -405,7 +405,7 @@ export default function ExLibrisApp() {
       <main className="exl-main">
         {demo && (
           <div className="exl-demo-banner" role="status">
-            Modo demo — estás viendo datos de ejemplo. Podés explorar todo, pero nada se guarda.
+            Modo demo - estás viendo datos de ejemplo. Podés explorar todo, pero nada se guarda.
           </div>
         )}
         <div className="exl-session-grid">
@@ -561,7 +561,7 @@ export default function ExLibrisApp() {
       </button>
 
       <footer className="exl-footer">
-        <span>ExLibris — Tus datos se guardan en Neon Postgres (con caché local en este navegador).</span>
+        <span>ExLibris - Tus datos se guardan en Neon Postgres (con caché local en este navegador).</span>
         <em>«Leer es viajar sin moverse del sillón.»</em>
       </footer>
 

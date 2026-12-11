@@ -124,7 +124,7 @@ export function formatDuration(totalSeconds: number): string {
 }
 
 export function formatDateISO(iso: string): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const [y, m, d] = iso.split("-").map(Number);
   if (!y || !m || !d) return iso;
   return new Date(y, m - 1, d).toLocaleDateString("es-ES", {
@@ -134,9 +134,9 @@ export function formatDateISO(iso: string): string {
   });
 }
 
-/** Fecha + hora para ISO datetime de sesión (Punto 6); "" = "—". */
+/** Fecha + hora para ISO datetime de sesión (Punto 6); "" = "-". */
 export function formatDateTimeISO(iso: string): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleString("es-ES", {

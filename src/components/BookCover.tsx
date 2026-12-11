@@ -8,7 +8,7 @@ interface BookCoverProps {
 }
 
 /**
- * Portada por URL (Punto 3). Sin URL —o si la imagen no carga— muestra
+ * Portada por URL (Punto 3). Sin URL (o si la imagen no carga) muestra
  * un placeholder con la inicial del título, así la tarjeta nunca queda rota.
  */
 export default function BookCover({ title, coverUrl, size = "sm" }: BookCoverProps) {

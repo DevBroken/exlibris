@@ -1,4 +1,4 @@
-# ExLibris — Diario de lectura
+# ExLibris - Diario de lectura
 
 Espacio personal para organizar tu biblioteca: libros **pendientes**, **que estás leyendo** y **leídos**, con cronómetro de sesiones, avance por página/capítulo, comentarios y reseñas por unidad, frases destacadas con colores, fechas, calificación y un calendario de lectura estilo BookMori en su propia página.
 
@@ -16,7 +16,7 @@ Espacio personal para organizar tu biblioteca: libros **pendientes**, **que est�
 | ¿Dónde viven los datos? | En **Neon Postgres**, vía la API propia del servidor (`/api/state`). |
 | ¿Dónde está la complejidad? | En el cliente: cronómetro corriendo, modales, calendario, filtros. |
 
-Con **Next.js** pagarías RSC y el peso de un framework full-stack sin usarlo. Con **Astro 7** los shells se prerenderizan (sitemap, `robots.txt`), **React entra solo como isla** (`client:only="react"`) y el único trabajo de servidor es la API que habla con Neon — siguiendo la [guía oficial de Neon para Astro](https://neon.com/docs/guides/astro):
+Con **Next.js** pagarías RSC y el peso de un framework full-stack sin usarlo. Con **Astro 7** los shells se prerenderizan (sitemap, `robots.txt`), **React entra solo como isla** (`client:only="react"`) y el único trabajo de servidor es la API que habla con Neon - siguiendo la [guía oficial de Neon para Astro](https://neon.com/docs/guides/astro):
 
 - Adapter de **Vercel** (`@astrojs/vercel`), `output: 'server'`, páginas con `prerender = true` donde corresponde.
 - `DATABASE_URL` declarada en `astro.config.mjs` con `astro:env` como **secreto de servidor**: no va al build ni al navegador, solo la lee `src/lib/server/db.ts` vía `astro:env/server`.
@@ -48,7 +48,7 @@ pnpm db:migrate       # crea las tablas (db/schema.sql, conexión directa)
 ### Día a día
 
 ```bash
-pnpm dev        # http://localhost:4321 — biblioteca + API bajo /api
+pnpm dev        # http://localhost:4321 - biblioteca + API bajo /api
 pnpm build      # salida de Vercel (.vercel/output); no necesita DATABASE_URL
 pnpm check      # astro check (tipos)
 DEMO_MODE=true pnpm dev   # modo portfolio: datos de ejemplo, sin tocar la DB
@@ -58,8 +58,8 @@ Las variables quedan en `.env.local` (está en `.gitignore`); plantilla en `.env
 
 | Variable | Uso |
 |---|---|
-| `DATABASE_URL` | Pooled (`-pooler`) — tráfico normal de la app |
-| `DATABASE_URL_UNPOOLED` | Directa — solo migraciones (`pnpm db:migrate`) |
+| `DATABASE_URL` | Pooled (`-pooler`) - tráfico normal de la app |
+| `DATABASE_URL_UNPOOLED` | Directa - solo migraciones (`pnpm db:migrate`) |
 | `NEON_AUTH_BASE_URL` / `NEON_AUTH_JWKS_URL` | Neon Auth de la rama (las trae `neon deploy` con `auth: true` en `neon.ts`). Presentes = login obligatorio; ausentes = legacy sin login |
 
 Tip de branching: `neon checkout dev --create` crea una rama de desarrollo (copia copy-on-write de `production`) y trae su `DATABASE_URL` a `.env.local`; `neon checkout production` vuelve.
@@ -77,7 +77,7 @@ Tip de branching: `neon checkout dev --create` crea una rama de desarrollo (copi
   - **Mis Comentarios y Reseña por página/capítulo**: cada nota lleva número de unidad, título opcional, estrellas, fecha y texto. El botón **«✎ Anotar pág./cap.»** de cada tarjeta abre la ficha directo ahí, con la unidad actual precargada.
 - **Cronómetro de sesión**: iniciar / pausar / reiniciar, libro asignado o lectura libre, y marca de página/capítulo actual bajo el selector. Al **Registrar**, el tiempo queda en el historial, en el calendario y en el total del libro, y el avance se actualiza a la unidad marcada. El cronómetro sobrevive a recargas.
 - **Calendario de lectura** en `/calendario/`: mes navegable, intensidad por día según minutos leídos, detalle del día (sesiones, libros y tiempo), totales del mes y racha de días consecutivos. Desde el detalle del día, «Ver ficha →» vuelve al inicio y abre la ficha de ese libro (`/?ficha=<id>`).
-- **Registro de sesiones** en `/sesiones/`: tabla completa (título, autor, inicio, finalización, total y porcentaje avanzado —progreso al registrar + cuánto sumó esa sesión—), más reciente primero. Las sesiones nuevas guardan inicio/fin reales; las anteriores solo muestran la fecha.
+- **Registro de sesiones** en `/sesiones/`: tabla completa (título, autor, inicio, finalización, total y porcentaje avanzado: progreso al registrar + cuánto sumó esa sesión), más reciente primero. Las sesiones nuevas guardan inicio/fin reales; las anteriores solo muestran la fecha.
 - **Login con Neon Auth** en `/login/` (solo deploys con auth configurado): registro e inicio con email + contraseña; sin sesión las páginas redirigen ahí y la API responde `401`. Cada cuenta arranca con la biblioteca vacía y aislada.
 - **Responsive**: la fila sesión + estadísticas se apila (≤1020px), grilla del cronómetro en columnas (≤640px), tabs con scroll horizontal, grilla de libros en 1 columna, celdas de calendario compactas, tabla de sesiones con scroll horizontal y modal con padding reducido en pantallas chicas.
 
@@ -87,7 +87,7 @@ Tip de branching: `neon checkout dev --create` crea una rama de desarrollo (copi
 |---|---|
 | `GET /api/state` | Compone el estado completo (la biblioteca del usuario) desde las tablas. Legacy sin sembrar: inserta los ejemplos. Con login, cuenta nueva: arranca vacía. En modo demo devuelve solo ejemplos (`demo: true`), sin leer la DB. |
 | `PUT /api/state` | Reemplaza todo el estado del usuario en una transacción (books + frases + notas + sesiones + colecciones + cronómetro). En modo demo responde **403**. |
-| `GET /api/version` | `version()` de Postgres en la rama conectada — health check de conexión. En modo demo no toca la DB. |
+| `GET /api/version` | `version()` de Postgres en la rama conectada - health check de conexión. En modo demo no toca la DB. |
 | `GET /api/auth-config` | `{demo, authEnabled, authUrl}` públicos para que la UI sepa si pedir login y contra qué Neon Auth autenticar. |
 
 > Las rutas de la API llevan slash final (`/api/state/`): con `trailingSlash: 'always'` el endpoint sin slash devuelve el 404 HTML de Astro.
@@ -119,8 +119,8 @@ El repo es el mismo para los dos deploys; lo que cambia son las variables de ent
 
 | | **Real** (uso normal) | **Demo** (público, portfolio) |
 |---|---|---|
-| `DATABASE_URL` | Pooled de Neon (`neon connection-string production --pooled`) | — (no se setea) |
-| `NEON_AUTH_BASE_URL` + `NEON_AUTH_JWKS_URL` | Neon Auth de la rama `production` (ver rollout abajo) | — (no se setean) |
+| `DATABASE_URL` | Pooled de Neon (`neon connection-string production --pooled`) | - (no se setea) |
+| `NEON_AUTH_BASE_URL` + `NEON_AUTH_JWKS_URL` | Neon Auth de la rama `production` (ver rollout abajo) | - (no se setean) |
 | `DEMO_MODE` | ausente o `false` | `true` |
 | Datos | Biblioteca por usuario en Neon (cuenta nueva = vacía) | Ejemplos fijos; escrituras → 403; banner «Modo demo» |
 | Acceso | Login obligatorio (registro abierto con la URL); la demo nunca pide login | Pública |
@@ -169,10 +169,10 @@ db/schema.sql                migración versionada (tablas e índices)
 scripts/migrate.mjs          aplica el esquema con la conexión directa
 astro.config.mjs             adapter Vercel, astro:env (DATABASE_URL, DEMO_MODE, NEON_AUTH_*), Vite
 src/
-  pages/index.astro          shell prerenderizado — biblioteca (/)
-  pages/calendario.astro     shell prerenderizado — calendario (/calendario/)
-  pages/sesiones.astro       shell prerenderizado — registro de sesiones (/sesiones/)
-  pages/login.astro          shell prerenderizado — login/registro (/login/)
+  pages/index.astro          shell prerenderizado - biblioteca (/)
+  pages/calendario.astro     shell prerenderizado - calendario (/calendario/)
+  pages/sesiones.astro       shell prerenderizado - registro de sesiones (/sesiones/)
+  pages/login.astro          shell prerenderizado - login/registro (/login/)
   pages/robots.txt.ts        robots.txt + sitemap
   pages/api/state.ts         GET/PUT del estado (por usuario); demo: ejemplos + 403
   pages/api/version.ts       version() de Postgres (health check)
@@ -199,7 +199,7 @@ src/
     api.ts                   cliente HTTP hacia /api/state (adjunta el JWT)
     auth.ts                  cliente Neon Auth del navegador (sesión + token)
     server/db.ts             pool pg (solo servidor, lee astro:env/server)
-    server/auth.ts           verificación JWT (JWKS) — solo servidor
+    server/auth.ts           verificación JWT (JWKS) - solo servidor
 .env.example                 plantilla de variables (DATABASE_URL…)
 ```
 
@@ -209,6 +209,6 @@ src/
 - **`[EnvInvalidVariables] … DATABASE_URL is missing`**: el servidor no tiene la variable. En local: `neon env pull` y reiniciar `pnpm dev`. En Vercel: cargarla en *Settings → Environment Variables* del proyecto **real** (en el demo no hace falta). En modo demo la app no toca la DB, así que no debería aparecer ahí.
 - **`Another astro dev server is already running`** (Astro 7 levanta dev en background): `npx astro dev status`, `npx astro dev stop`, o `npx astro dev --force`.
 - **La ruta nueva no aparece**: recargá la pestaña; si sigue, reiniciá `pnpm dev`.
-- **`401` al abrir la app / loop hacia `/login/`**: con Neon Auth activo, `/api/state` exige sesión. Verificá en `/api/auth-config/` que `authEnabled` sea el esperado y que el JWT no esté vencido (duran 15 min; el cliente pide uno fresco en cada llamada — si el loop persiste, borrá cookies del dominio de la app y del `*.neonauth.*`).
+- **`401` al abrir la app / loop hacia `/login/`**: con Neon Auth activo, `/api/state` exige sesión. Verificá en `/api/auth-config/` que `authEnabled` sea el esperado y que el JWT no esté vencido (duran 15 min; el cliente pide uno fresco en cada llamada - si el loop persiste, borrá cookies del dominio de la app y del `*.neonauth.*`).
 - **`invalid domain` al iniciar sesión**: el origen del deploy no está en los dominios confiables de esa rama de Neon Auth: `neon neon-auth domain add https://<dominio> --branch <rama>` (incluir esquema, sin barra final; localhost está permitido por defecto).
 

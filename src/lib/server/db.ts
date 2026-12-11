@@ -2,12 +2,12 @@ import pg from "pg";
 import { DATABASE_URL } from "astro:env/server";
 
 /**
- * Pool de Postgres (Neon) — SOLO servidor.
+ * Pool de Postgres (Neon) - SOLO servidor.
  * Nunca importar esto desde componentes del cliente: DATABASE_URL
  * no debe llegar al navegador. El front habla con /api/state.
  *
  * Driver: node-postgres (pg) sobre la URL *pooled* de Neon (-pooler,
- * PgBouncer en modo transaction) — el recomendado para un servidor
+ * PgBouncer en modo transaction) - el recomendado para un servidor
  * Node de larga vida (guía Neon × Astro). Las migraciones usan la
  * conexión directa: ver scripts/migrate.mjs.
  */

@@ -102,7 +102,7 @@ export default function TimerPanel({ books, timer, onTimerChange, onRegister }: 
           <option value="">Lectura libre (sin libro)</option>
           {books.map((b) => (
             <option key={b.id} value={b.id}>
-              {b.title} — {b.author}
+              {b.title} - {b.author}
             </option>
           ))}
         </select>

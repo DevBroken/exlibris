@@ -6,7 +6,7 @@ import { getPool } from "@/lib/server/db";
 
 export const prerender = false;
 
-/** Versión de Postgres en la rama conectada — prueba de conexión end-to-end. */
+/** Versión de Postgres en la rama conectada - prueba de conexión end-to-end. */
 export const GET: APIRoute = async () => {
   if (isDemo) {
     return new Response(JSON.stringify({ demo: true, version: null }), {

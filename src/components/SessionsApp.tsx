@@ -114,7 +114,7 @@ export default function SessionsApp() {
 
   const avanceCell = (s: ReadingSession) => {
     const av = avanceById.get(s.id);
-    if (!av) return "—";
+    if (!av) return "-";
     const deltaTxt = av.delta > 0 ? ` (+${av.delta}%)` : av.delta < 0 ? ` (${av.delta}%)` : " (±0%)";
     return (
       <>
@@ -128,7 +128,7 @@ export default function SessionsApp() {
     <div className="exl-shell">
       <header className="exl-topbar">
         <div className="exl-topbar-in">
-          <a className="exl-brand-link" href="/" aria-label="ExLibris — ir a la biblioteca">
+          <a className="exl-brand-link" href="/" aria-label="ExLibris - ir a la biblioteca">
             <span className="exl-logo" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13Z" />
@@ -156,7 +156,7 @@ export default function SessionsApp() {
       <main className="exl-main">
         {demo && (
           <div className="exl-demo-banner" role="status">
-            Modo demo — estás viendo datos de ejemplo. Podés explorar todo, pero nada se guarda.
+            Modo demo - estás viendo datos de ejemplo. Podés explorar todo, pero nada se guarda.
           </div>
         )}
 
@@ -170,7 +170,7 @@ export default function SessionsApp() {
           <span className="exl-kpi"><b>{store.sessions.length}</b>SESIONES</span>
           <span className="exl-kpi"><b>{formatDuration(totalSeconds)}</b>TIEMPO TOTAL</span>
           <span className="exl-kpi">
-            <b>{rows.length > 0 ? formatDuration(rows[0].s.seconds) : "—"}</b>ÚLTIMA SESIÓN
+            <b>{rows.length > 0 ? formatDuration(rows[0].s.seconds) : "-"}</b>ÚLTIMA SESIÓN
           </span>
         </div>
 
@@ -207,7 +207,7 @@ export default function SessionsApp() {
                           <span className="exl-session-free">Lectura libre</span>
                         )}
                       </td>
-                      <td>{book ? book.author : "—"}</td>
+                      <td>{book ? book.author : "-"}</td>
                       <td>{when(s.startedAt, s.date)}</td>
                       <td>{when(s.endedAt, s.date)}</td>
                       <td className="exl-session-num">{formatDuration(s.seconds)}</td>
@@ -228,7 +228,7 @@ export default function SessionsApp() {
       </main>
 
       <footer className="exl-footer">
-        <span>ExLibris — Tus datos se guardan en Neon Postgres (con caché local en este navegador).</span>
+        <span>ExLibris - Tus datos se guardan en Neon Postgres (con caché local en este navegador).</span>
         <em>«Leer es viajar sin moverse del sillón.»</em>
       </footer>
     </div>

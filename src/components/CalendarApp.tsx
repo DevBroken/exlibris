@@ -59,7 +59,7 @@ export default function CalendarApp() {
     <div className="exl-shell">
       <header className="exl-topbar">
         <div className="exl-topbar-in">
-          <a className="exl-brand-link" href="/" aria-label="ExLibris — ir a la biblioteca">
+          <a className="exl-brand-link" href="/" aria-label="ExLibris - ir a la biblioteca">
             <span className="exl-logo" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13Z" />
@@ -95,7 +95,7 @@ export default function CalendarApp() {
       </main>
 
       <footer className="exl-footer">
-        <span>ExLibris — Tus datos se guardan en Neon Postgres (con caché local en este navegador).</span>
+        <span>ExLibris - Tus datos se guardan en Neon Postgres (con caché local en este navegador).</span>
         <em>«Leer es viajar sin moverse del sillón.»</em>
       </footer>
     </div>
