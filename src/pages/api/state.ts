@@ -1,5 +1,7 @@
 import type { APIRoute } from "astro";
 import { DEMO_MODE } from "astro:env/server";
+
+const isDemo = DEMO_MODE === "true";
 import type { Pool } from "pg";
 import type { Book, Store } from "@/lib/types";
 import { emptyTimer, seedStore } from "@/lib/store";
@@ -147,7 +149,7 @@ function isStoreShape(body: unknown): body is Store {
 
 export const GET: APIRoute = async () => {
   // Modo demo (deploy público): solo ejemplos, jamás se leen las tablas reales.
-  if (DEMO_MODE) return json({ ...seedStore(), demo: true });
+  if (isDemo) return json({ ...seedStore(), demo: true });
   try {
     const pool = getPool();
     let state = await readState(pool);
@@ -165,7 +167,7 @@ export const GET: APIRoute = async () => {
 };
 
 export const PUT: APIRoute = async ({ request }) => {
-  if (DEMO_MODE) {
+  if (isDemo) {
     return json({ error: "Modo demo: los datos de ejemplo no se pueden modificar.", demo: true }, 403);
   }
   let body: unknown;

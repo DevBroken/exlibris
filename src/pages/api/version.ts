@@ -1,12 +1,14 @@
 import type { APIRoute } from "astro";
 import { DEMO_MODE } from "astro:env/server";
+
+const isDemo = DEMO_MODE === "true";
 import { getPool } from "@/lib/server/db";
 
 export const prerender = false;
 
 /** Versión de Postgres en la rama conectada — prueba de conexión end-to-end. */
 export const GET: APIRoute = async () => {
-  if (DEMO_MODE) {
+  if (isDemo) {
     return new Response(JSON.stringify({ demo: true, version: null }), {
       headers: { "content-type": "application/json" },
     });

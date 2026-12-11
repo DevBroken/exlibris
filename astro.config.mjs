@@ -18,8 +18,10 @@ export default defineConfig({
       // Secreto de servidor (Neon): solo lo lee código del servidor vía
       // astro:env/server. No va al build ni al navegador.
       DATABASE_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
-      // Deploy público de portfolio: true = datos de ejemplo, sin tocar la DB.
-      DEMO_MODE: envField.boolean({ context: 'server', access: 'public', default: false }),
+      // Deploy público de portfolio: 'true' = datos de ejemplo, sin tocar la DB.
+      // Enum de strings (no boolean): en Vercel la variable llega como string
+      // en build y la validación de boolean rompe la compilación.
+      DEMO_MODE: envField.enum({ values: ['true', 'false'], context: 'server', access: 'public', default: 'false' }),
     },
   },
   vite: {
