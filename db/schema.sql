@@ -26,10 +26,16 @@ create table if not exists highlights (
   book_id     text not null references books(id) on delete cascade,
   body        text not null,
   location    text not null default '',
-  color       text not null check (color in ('amarillo', 'rosa', 'verde', 'celeste', 'violeta')),
+  -- Preset o hex personalizado '#rrggbb' (Punto 4).
+  color       text not null check (color in ('amarillo', 'rosa', 'verde', 'celeste', 'violeta') or color ~ '^#[0-9a-fA-F]{6}$'),
   created_at  text not null default '',
   sort_order  integer not null default 0
 );
+
+-- Bases creadas antes del Punto 4: se reemplaza el check cerrado por el abierto.
+alter table highlights drop constraint if exists highlights_color_check;
+alter table highlights add constraint highlights_color_check
+  check (color in ('amarillo', 'rosa', 'verde', 'celeste', 'violeta') or color ~ '^#[0-9a-fA-F]{6}$');
 
 create table if not exists chapter_notes (
   id           text primary key,

@@ -6,7 +6,11 @@ export interface Highlight {
   text: string;
   /** Ej: "Pág. 12" o "Cap. 3" (texto libre, opcional). */
   location: string;
-  color: HighlightColor;
+  /**
+   * Nombre de preset ("amarillo"…) o hex personalizado "#rrggbb" (Punto 4).
+   * String a propósito: los libros viejos ya guardan el nombre del preset.
+   */
+  color: string;
   createdAt: string;
 }
 

@@ -70,6 +70,44 @@ export const HIGHLIGHT_COLORS: Record<
   violeta: { bg: "#ece4fd", border: "#bda6f2", chip: "#d3c2f9", hex: "#bda6f2" },
 };
 
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+
+export const isHexColor = (value: string): boolean => HEX_COLOR_RE.test(value);
+
+function hexToRgb(hex: string): [number, number, number] {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function mixWithWhite(hex: string, whiteWeight: number): string {
+  const [r, g, b] = hexToRgb(hex);
+  const mix = (c: number) => Math.round(c + (255 - c) * whiteWeight);
+  return `rgb(${mix(r)}, ${mix(g)}, ${mix(b)})`;
+}
+
+/**
+ * Estilos de una frase según su color: preset conocido o hex personalizado
+ * (Punto 4) derivado mezclando con blanco, igual que los presets claros.
+ */
+export function highlightStyle(color: string): {
+  bg: string;
+  border: string;
+  chip: string;
+  hex: string;
+} {
+  const preset = HIGHLIGHT_COLORS[color as HighlightColor];
+  if (preset) return preset;
+  if (isHexColor(color)) {
+    return {
+      bg: mixWithWhite(color, 0.84),
+      border: mixWithWhite(color, 0.35),
+      chip: mixWithWhite(color, 0.55),
+      hex: color.toLowerCase(),
+    };
+  }
+  return HIGHLIGHT_COLORS.amarillo;
+}
+
 export function formatClock(totalSeconds: number): string {
   const s = Math.max(0, Math.floor(totalSeconds));
   const pad = (n: number) => String(n).padStart(2, "0");

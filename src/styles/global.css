@@ -313,6 +313,12 @@ h1, h2, .serif { font-family: "Lora", Georgia, serif; }
 .color-dots { display: inline-flex; gap: 7px; align-items: center; letter-spacing: 0; }
 .dot { width: 24px; height: 24px; border-radius: 999px; border: 2px solid rgba(0,0,0,.12); padding: 0; }
 .dot.sel { border-color: var(--ink); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
+.exl-custom-color {
+  display: inline-grid; place-items: center; position: relative; cursor: pointer;
+  color: #fff; font-weight: 800; font-size: 15px; line-height: 1;
+  text-shadow: 0 1px 3px rgba(0,0,0,.55); flex: none;
+}
+.exl-custom-color-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; }
 .exl-form-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
 .exl-form-row .exl-input { width: auto; flex: 1; min-width: 180px; }
 .exl-form-row .exl-input.short { max-width: 240px; flex: none; }

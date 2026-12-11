@@ -6,6 +6,8 @@ import {
   bookStatus,
   formatDateISO,
   formatDuration,
+  highlightStyle,
+  isHexColor,
   locationLabel,
   progressPct,
   todayISO,
@@ -64,7 +66,9 @@ export default function BookDetailModal({
   // Frase nueva
   const [hlText, setHlText] = useState("");
   const [hlLocation, setHlLocation] = useState("");
-  const [hlColor, setHlColor] = useState<HighlightColor>("amarillo");
+  // Preset ("amarillo"…) o hex personalizado "#rrggbb" elegido con el selector (Punto 4).
+  const [hlColor, setHlColor] = useState<string>("amarillo");
+  const hlIsCustom = isHexColor(hlColor);
 
   // Comentario por página/capítulo
   const [noteUnit, setNoteUnit] = useState(annotateUnit ?? book.current);
@@ -321,6 +325,24 @@ export default function BookDetailModal({
                         aria-pressed={hlColor === c}
                       />
                     ))}
+                    <label
+                      className={`dot exl-custom-color${hlIsCustom ? " sel" : ""}`}
+                      style={{
+                        background: hlIsCustom
+                          ? hlColor
+                          : "conic-gradient(#f49ac1, #f2d24b, #7fd6a4, #8fc3f0, #bda6f2, #f49ac1)",
+                      }}
+                      title={hlIsCustom ? `Color personalizado ${hlColor} (clic para cambiarlo)` : "Elegir un color personalizado"}
+                    >
+                      <span aria-hidden="true">+</span>
+                      <input
+                        type="color"
+                        className="exl-custom-color-input"
+                        value={hlIsCustom ? hlColor : "#bc5633"}
+                        onChange={(e) => setHlColor(e.target.value.toLowerCase())}
+                        aria-label="Color personalizado para la frase"
+                      />
+                    </label>
                   </span>
                 </div>
                 <textarea
@@ -361,9 +383,11 @@ export default function BookDetailModal({
                   <article
                     key={h.id}
                     className="exl-highlight"
-                    style={{ background: HIGHLIGHT_COLORS[h.color].bg, borderColor: HIGHLIGHT_COLORS[h.color].border }}
+                    style={{ background: highlightStyle(h.color).bg, borderColor: highlightStyle(h.color).border }}
                   >
-                    <span className="htag">{h.color.toUpperCase()}</span>
+                    <span className="htag">
+                      {isHexColor(h.color) ? `COLOR PROPIO ${h.color.toUpperCase()}` : h.color.toUpperCase()}
+                    </span>
                     <span className="hwhere">• {h.location}</span>
                     <button
                       type="button"
