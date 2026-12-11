@@ -21,6 +21,16 @@ create table if not exists books (
 
 alter table books add column if not exists cover_url text not null default '';
 
+-- Colecciones (Punto 5): grupos de libros, ej. una saga.
+create table if not exists collections (
+  id          text primary key,
+  name        text not null,
+  created_at  text not null default '',
+  sort_order  integer not null default 0
+);
+
+alter table books add column if not exists collection_id text references collections(id) on delete set null;
+
 create table if not exists highlights (
   id          text primary key,
   book_id     text not null references books(id) on delete cascade,
@@ -63,6 +73,7 @@ create table if not exists app_settings (
   value jsonb not null
 );
 
+create index if not exists books_collection_idx on books (collection_id);
 create index if not exists highlights_book_idx on highlights (book_id, sort_order);
 create index if not exists chapter_notes_book_idx on chapter_notes (book_id, unit_number desc);
 create index if not exists reading_sessions_book_idx on reading_sessions (book_id);

@@ -36,6 +36,13 @@ export interface ReadingSession {
   unitValue: number | null;
 }
 
+/** Grupo de libros (Punto 5): ej. «Harry Potter» para juntar la saga. */
+export interface Collection {
+  id: string;
+  name: string;
+  createdAt: string;
+}
+
 export interface Book {
   id: string;
   title: string;
@@ -46,6 +53,8 @@ export interface Book {
   rating: number; // calificación general 0..5
   /** URL de la portada (Punto 3); "" = sin portada (se muestra la inicial). */
   coverUrl: string;
+  /** Colección a la que pertenece (Punto 5); null = sin colección. */
+  collectionId: string | null;
   startDate: string; // YYYY-MM-DD o ""
   endDate: string; // YYYY-MM-DD o ""
   createdAt: string;
@@ -66,6 +75,7 @@ export interface TimerState {
 
 export interface Store {
   books: Book[];
+  collections: Collection[];
   sessions: ReadingSession[];
   timer: TimerState;
 }

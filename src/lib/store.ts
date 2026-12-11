@@ -154,6 +154,7 @@ export function seedStore(): Store {
       current: 214,
       rating: 0,
       coverUrl: "",
+      collectionId: null,
       startDate: daysAgoISO(9),
       endDate: "",
       createdAt: daysAgoISO(9),
@@ -205,6 +206,7 @@ export function seedStore(): Store {
       current: 20,
       rating: 5,
       coverUrl: "",
+      collectionId: null,
       startDate: daysAgoISO(21),
       endDate: daysAgoISO(2),
       createdAt: daysAgoISO(21),
@@ -239,6 +241,7 @@ export function seedStore(): Store {
       current: 0,
       rating: 0,
       coverUrl: "",
+      collectionId: null,
       startDate: "",
       endDate: "",
       createdAt: daysAgoISO(3),
@@ -249,6 +252,7 @@ export function seedStore(): Store {
 
   return {
     books,
+    collections: [],
     sessions: [
       { id: uid(), bookId: "libro-atomicos", date: daysAgoISO(21), seconds: 45 * 60, unitValue: 2 },
       { id: uid(), bookId: "libro-atomicos", date: daysAgoISO(18), seconds: 60 * 60, unitValue: 6 },
@@ -273,11 +277,13 @@ export function loadStore(): Store {
     const parsed = JSON.parse(raw) as Store;
     if (!parsed || !Array.isArray(parsed.books)) return seedStore();
     return {
-      // Libros guardados antes del Punto 3 no tienen coverUrl: se normaliza a "".
+      // Libros guardados antes de los Puntos 3/5: coverUrl "" y sin colección.
       books: parsed.books.map((b) => ({
         ...b,
         coverUrl: typeof b.coverUrl === "string" ? b.coverUrl : "",
+        collectionId: typeof b.collectionId === "string" ? b.collectionId : null,
       })),
+      collections: Array.isArray(parsed.collections) ? parsed.collections : [],
       sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
       timer: { ...emptyTimer(), ...(parsed.timer ?? {}) },
     };

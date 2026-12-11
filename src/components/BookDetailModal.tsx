@@ -22,6 +22,8 @@ export type DetailTab = "frases" | "comentarios";
 
 interface BookDetailModalProps {
   book: Book;
+  /** Nombre de la colección del libro (Punto 5), si pertenece a una. */
+  collectionName?: string | null;
   bookSeconds: number;
   initialTab: DetailTab;
   /** Al abrir desde "Anotar pág./cap.", la nota nueva se pre-carga en esta unidad. */
@@ -48,6 +50,7 @@ function TrashIcon() {
 
 export default function BookDetailModal({
   book,
+  collectionName,
   bookSeconds,
   initialTab,
   annotateUnit,
@@ -190,6 +193,11 @@ export default function BookDetailModal({
             <div>
               <h2>{book.title}</h2>
               <p className="author">{book.author}</p>
+              {collectionName && (
+                <span className="exl-collection-tag" style={{ marginTop: 6, display: "inline-flex" }}>
+                  📚 {collectionName}
+                </span>
+              )}
             </div>
           </div>
         </div>

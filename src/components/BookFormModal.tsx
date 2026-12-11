@@ -1,16 +1,17 @@
 import { useEffect, useState, type FormEvent } from "react";
-import type { Book, UnitType } from "@/lib/types";
+import type { Book, Collection, UnitType } from "@/lib/types";
 import { STATUS_LABEL, bookStatus, todayISO } from "@/lib/store";
 import Stars from "./Stars";
 
 interface BookFormModalProps {
   /** null = libro nuevo. */
   initial: Book | null;
+  collections: Collection[];
   onClose: () => void;
   onSave: (data: Omit<Book, "id" | "createdAt" | "highlights" | "notes">) => void;
 }
 
-export default function BookFormModal({ initial, onClose, onSave }: BookFormModalProps) {
+export default function BookFormModal({ initial, collections, onClose, onSave }: BookFormModalProps) {
   const [title, setTitle] = useState(initial?.title ?? "");
   const [author, setAuthor] = useState(initial?.author ?? "");
   const [unit, setUnit] = useState<UnitType>(initial?.unit ?? "paginas");
@@ -18,6 +19,7 @@ export default function BookFormModal({ initial, onClose, onSave }: BookFormModa
   const [current, setCurrent] = useState(initial ? String(initial.current) : "0");
   const [rating, setRating] = useState(initial?.rating ?? 0);
   const [coverUrl, setCoverUrl] = useState(initial?.coverUrl ?? "");
+  const [collectionId, setCollectionId] = useState(initial?.collectionId ?? "");
   const [coverBroken, setCoverBroken] = useState(false);
   const [startDate, setStartDate] = useState(initial?.startDate ?? "");
   const [endDate, setEndDate] = useState(initial?.endDate ?? "");
@@ -62,6 +64,7 @@ export default function BookFormModal({ initial, onClose, onSave }: BookFormModa
       current: cur,
       rating,
       coverUrl: cover,
+      collectionId: collectionId || null,
       startDate: startDate || (cur > 0 ? todayISO() : ""),
       endDate: cur >= totalNum ? endDate || todayISO() : endDate,
     });
@@ -94,6 +97,26 @@ export default function BookFormModal({ initial, onClose, onSave }: BookFormModa
           <div className="exl-field">
             <label htmlFor="bf-author">AUTOR *</label>
             <input id="bf-author" className="exl-input" value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Ej.: Carlos Ruiz Zafón" />
+          </div>
+
+          <div className="exl-field">
+            <label htmlFor="bf-collection">COLECCIÓN (OPCIONAL)</label>
+            <select
+              id="bf-collection"
+              className="exl-select"
+              value={collectionId ?? ""}
+              onChange={(e) => setCollectionId(e.target.value)}
+            >
+              <option value="">Sin colección</option>
+              {collections.map((c) => (
+                <option key={c.id} value={c.id}>
+                  📚 {c.name}
+                </option>
+              ))}
+            </select>
+            {collections.length === 0 && (
+              <p className="exl-field-hint">Sin colecciones todavía: creá una con «Colecciones» en la biblioteca.</p>
+            )}
           </div>
 
           <div className="exl-field">

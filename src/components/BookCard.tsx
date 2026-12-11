@@ -12,6 +12,8 @@ import Stars from "./Stars";
 
 interface BookCardProps {
   book: Book;
+  /** Nombre de la colección del libro (Punto 5), si pertenece a una. */
+  collectionName?: string | null;
   /** Segundos leídos acumulados en este libro. */
   bookSeconds: number;
   onAdvance: (book: Book, delta: number) => void;
@@ -20,7 +22,7 @@ interface BookCardProps {
   onAnnotate: (book: Book) => void;
 }
 
-export default function BookCard({ book, bookSeconds, onAdvance, onOpen, onAnnotate }: BookCardProps) {
+export default function BookCard({ book, collectionName, bookSeconds, onAdvance, onOpen, onAnnotate }: BookCardProps) {
   const status = bookStatus(book);
   const pct = progressPct(book);
   const barColor = status === "leido" ? "#157a5b" : "#bc5633";
@@ -39,6 +41,7 @@ export default function BookCard({ book, bookSeconds, onAdvance, onOpen, onAnnot
             </div>
             <h3>{book.title}</h3>
             <p className="exl-author">{book.author}</p>
+            {collectionName && <span className="exl-collection-tag">📚 {collectionName}</span>}
           </div>
         </div>
 

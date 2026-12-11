@@ -23,9 +23,14 @@ async function readState(pool: Pool): Promise<Store | null> {
   const byKey = new Map(settings.rows.map((r) => [r.key, r.value]));
   if (byKey.get("seeded") !== true) return null;
 
+  const collectionsRes = await pool.query<{
+    id: string; name: string; created_at: string;
+  }>("select * from collections order by sort_order asc");
+
   const booksRes = await pool.query<{
     id: string; title: string; author: string; unit: Book["unit"];
     total: number; progress: number; rating: number; cover_url?: string | null;
+    collection_id?: string | null;
     start_date: string; end_date: string; created_at: string;
   }>("select * from books order by sort_order asc");
 
@@ -53,6 +58,7 @@ async function readState(pool: Pool): Promise<Store | null> {
     current: b.progress,
     rating: b.rating,
     coverUrl: b.cover_url ?? "",
+    collectionId: b.collection_id ?? null,
     startDate: b.start_date,
     endDate: b.end_date,
     createdAt: b.created_at,
@@ -72,6 +78,9 @@ async function readState(pool: Pool): Promise<Store | null> {
   const timerSetting = byKey.get("timer");
   return {
     books,
+    collections: collectionsRes.rows.map((c) => ({
+      id: c.id, name: c.name, createdAt: c.created_at,
+    })),
     sessions: sessionsRes.rows.map((s) => ({
       id: s.id, bookId: s.book_id, date: s.session_date, seconds: s.seconds, unitValue: s.unit_value,
     })),
@@ -88,12 +97,22 @@ async function replaceState(pool: Pool, state: Store): Promise<void> {
     await client.query("delete from chapter_notes");
     await client.query("delete from highlights");
     await client.query("delete from books");
+    await client.query("delete from collections");
+
+    // Colecciones antes que libros: books.collection_id las referencia.
+    for (const [i, c] of (state.collections ?? []).entries()) {
+      await client.query(
+        `insert into collections (id, name, created_at, sort_order)
+         values ($1,$2,$3,$4)`,
+        [c.id, c.name, c.createdAt, i],
+      );
+    }
 
     for (const [i, b] of state.books.entries()) {
       await client.query(
-        `insert into books (id, title, author, unit, total, progress, rating, cover_url, start_date, end_date, created_at, sort_order)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
-        [b.id, b.title, b.author, b.unit, b.total, b.current, b.rating, b.coverUrl ?? "", b.startDate, b.endDate, b.createdAt, i],
+        `insert into books (id, title, author, unit, total, progress, rating, cover_url, collection_id, start_date, end_date, created_at, sort_order)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+        [b.id, b.title, b.author, b.unit, b.total, b.current, b.rating, b.coverUrl ?? "", b.collectionId ?? null, b.startDate, b.endDate, b.createdAt, i],
       );
     }
 

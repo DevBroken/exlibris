@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   Book,
   ChapterNote,
+  Collection,
   Highlight,
   ReadingSession,
   Status,
@@ -18,6 +19,7 @@ import {
 } from "@/lib/store";
 import { fetchStateWithMeta, saveState } from "@/lib/api";
 import BookCard from "./BookCard";
+import CollectionsModal from "./CollectionsModal";
 import BookDetailModal, { type DetailTab } from "./BookDetailModal";
 import BookFormModal from "./BookFormModal";
 import TimerPanel from "./TimerPanel";
@@ -38,6 +40,10 @@ export default function ExLibrisApp() {
   const [detailTab, setDetailTab] = useState<DetailTab>("frases");
   const [annotateUnit, setAnnotateUnit] = useState<number | null>(null);
   const [formInitial, setFormInitial] = useState<Book | null | "hidden">("hidden");
+
+  // Colecciones (Punto 5): null = todas · "sin-coleccion" = sin grupo · id = esa colección
+  const [collectionFilter, setCollectionFilter] = useState<string | null>(null);
+  const [collectionsOpen, setCollectionsOpen] = useState(false);
 
   // Fuente principal: Neon Postgres vía /api/state.
   // Si la API no responde (dev sin servidor, offline), se sigue con la
@@ -164,6 +170,31 @@ export default function ExLibrisApp() {
     showToast(`"${book.title}" eliminado.`);
   };
 
+  /* ---------- colecciones ---------- */
+  const createCollection = (name: string) => {
+    const collection: Collection = { id: uid(), name, createdAt: todayISO() };
+    update((s) => ({ ...s, collections: [...s.collections, collection] }));
+    showToast(`Colección "${name}" creada. Asignale libros desde Agregar/Editar libro.`);
+  };
+
+  const renameCollection = (id: string, name: string) => {
+    update((s) => ({
+      ...s,
+      collections: s.collections.map((c) => (c.id === id ? { ...c, name } : c)),
+    }));
+    showToast(`Colección renombrada a "${name}".`);
+  };
+
+  const deleteCollection = (collection: Collection) => {
+    update((s) => ({
+      ...s,
+      collections: s.collections.filter((c) => c.id !== collection.id),
+      books: s.books.map((b) => (b.collectionId === collection.id ? { ...b, collectionId: null } : b)),
+    }));
+    setCollectionFilter((prev) => (prev === collection.id ? null : prev));
+    showToast(`Colección "${collection.name}" borrada; sus libros quedan sin colección.`);
+  };
+
   /* ---------- ficha: frases y notas ---------- */
   const openDetail = (book: Book, tab: DetailTab, unit: number | null) => {
     setDetailTab(tab);
@@ -245,16 +276,42 @@ export default function ExLibrisApp() {
     [store?.sessions],
   );
 
+  const collectionNameById = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const c of store?.collections ?? []) map.set(c.id, c.name);
+    return map;
+  }, [store?.collections]);
+
+  const collectionCounts = useMemo(() => {
+    const map = new Map<string, number>();
+    let sinColeccion = 0;
+    for (const b of store?.books ?? []) {
+      if (b.collectionId && (store?.collections ?? []).some((c) => c.id === b.collectionId)) {
+        map.set(b.collectionId, (map.get(b.collectionId) ?? 0) + 1);
+      } else {
+        sinColeccion += 1;
+      }
+    }
+    return { porColeccion: map, sinColeccion };
+  }, [store?.books, store?.collections]);
+
   const visibleBooks = useMemo(() => {
     const q = query.trim().toLowerCase();
     return (store?.books ?? []).filter((b) => {
       if (filter !== "todos" && bookStatus(b) !== filter) return false;
+      if (collectionFilter === "sin-coleccion") {
+        const tieneColeccion =
+          !!b.collectionId && (store?.collections ?? []).some((c) => c.id === b.collectionId);
+        if (tieneColeccion) return false;
+      } else if (collectionFilter !== null && b.collectionId !== collectionFilter) {
+        return false;
+      }
       if (!q) return true;
       return (
         b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q)
       );
     });
-  }, [store?.books, filter, query]);
+  }, [store?.books, filter, query, collectionFilter, store?.collections]);
 
   const openBook = openBookId
     ? (store?.books.find((b) => b.id === openBookId) ?? null)
@@ -336,6 +393,45 @@ export default function ExLibrisApp() {
           </aside>
         </div>
 
+        <div className="exl-collections-bar" aria-label="Filtrar por colección">
+          <button
+            type="button"
+            className={`exl-chip${collectionFilter === null ? " active" : ""}`}
+            onClick={() => setCollectionFilter(null)}
+            aria-pressed={collectionFilter === null}
+          >
+            Todas <span className="n">{store.books.length}</span>
+          </button>
+          {store.collections.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              className={`exl-chip${collectionFilter === c.id ? " active" : ""}`}
+              onClick={() => setCollectionFilter(collectionFilter === c.id ? null : c.id)}
+              aria-pressed={collectionFilter === c.id}
+            >
+              📚 {c.name} <span className="n">{collectionCounts.porColeccion.get(c.id) ?? 0}</span>
+            </button>
+          ))}
+          <button
+            type="button"
+            className={`exl-chip${collectionFilter === "sin-coleccion" ? " active" : ""}`}
+            onClick={() =>
+              setCollectionFilter(collectionFilter === "sin-coleccion" ? null : "sin-coleccion")
+            }
+            aria-pressed={collectionFilter === "sin-coleccion"}
+          >
+            Sin colección <span className="n">{collectionCounts.sinColeccion}</span>
+          </button>
+          <button
+            type="button"
+            className="exl-btn exl-btn-ghost exl-btn-sm exl-collections-manage"
+            onClick={() => setCollectionsOpen(true)}
+          >
+            📚 {store.collections.length > 0 ? "Gestionar colecciones" : "＋ Nueva colección"}
+          </button>
+        </div>
+
         <div className="exl-toolbar">
           <div className="exl-tabs" role="tablist" aria-label="Filtrar biblioteca">
             {(
@@ -400,6 +496,7 @@ export default function ExLibrisApp() {
               <BookCard
                 key={book.id}
                 book={book}
+                collectionName={book.collectionId ? collectionNameById.get(book.collectionId) ?? null : null}
                 bookSeconds={bookSeconds.get(book.id) ?? 0}
                 onAdvance={advanceBook}
                 onOpen={(b) => openDetail(b, "frases", null)}
@@ -429,6 +526,7 @@ export default function ExLibrisApp() {
         <BookDetailModal
           key={openBook.id}
           book={openBook}
+          collectionName={openBook.collectionId ? collectionNameById.get(openBook.collectionId) ?? null : null}
           bookSeconds={bookSeconds.get(openBook.id) ?? 0}
           initialTab={detailTab}
           annotateUnit={annotateUnit}
@@ -446,8 +544,20 @@ export default function ExLibrisApp() {
       {formInitial !== "hidden" && (
         <BookFormModal
           initial={formInitial}
+          collections={store.collections}
           onClose={() => setFormInitial("hidden")}
           onSave={saveBookForm}
+        />
+      )}
+
+      {collectionsOpen && (
+        <CollectionsModal
+          collections={store.collections}
+          books={store.books}
+          onClose={() => setCollectionsOpen(false)}
+          onCreate={createCollection}
+          onRename={renameCollection}
+          onDelete={deleteCollection}
         />
       )}
 
