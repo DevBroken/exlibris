@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ReadingSession, Store } from "@/lib/types";
 import { fetchStateWithMeta } from "@/lib/api";
+import { getCurrentUser, initAuth, redirectToLogin, type AuthUser } from "@/lib/auth";
 import {
   formatDateISO,
   formatDateTimeISO,
   formatDuration,
   loadStore,
 } from "@/lib/store";
+import AuthWidget from "./AuthWidget";
 
 /**
  * Página de sesiones (ruta /sesiones/, Punto 6): registro completo de las
@@ -16,18 +18,40 @@ import {
 export default function SessionsApp() {
   const [store, setStore] = useState<Store | null>(null);
   const [demo, setDemo] = useState(false);
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
 
   useEffect(() => {
     let cancelled = false;
+    let needsAuth = false;
     (async () => {
       try {
+        const cfg = await initAuth().catch(() => null);
+        if (cfg?.authEnabled) {
+          const user = await getCurrentUser();
+          if (!user) {
+            if (!cancelled) redirectToLogin("/sesiones/");
+            return;
+          }
+          needsAuth = true;
+          if (!cancelled) setAuthUser(user);
+        }
         const { state: remote, demo: isDemo } = await fetchStateWithMeta();
         if (!cancelled) {
           setDemo(isDemo);
-          setStore(remote && Array.isArray(remote.books) ? remote : loadStore());
+          if (remote && Array.isArray(remote.books)) {
+            setStore(remote);
+          } else if (needsAuth) {
+            redirectToLogin("/sesiones/");
+          } else {
+            setStore(loadStore());
+          }
           return;
         }
       } catch {
+        if (needsAuth) {
+          if (!cancelled) redirectToLogin("/sesiones/");
+          return;
+        }
         /* sin API: respaldo local */
       }
       if (!cancelled) setStore(loadStore());
@@ -118,6 +142,8 @@ export default function SessionsApp() {
               </span>
             </span>
           </a>
+
+          {authUser && <AuthWidget email={authUser.email} />}
 
           <nav className="exl-nav" aria-label="Páginas" style={{ marginLeft: "auto" }}>
             <a href="/">Biblioteca</a>

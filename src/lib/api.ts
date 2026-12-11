@@ -1,4 +1,15 @@
 import type { Store } from "./types";
+import { getBearerToken } from "./auth";
+
+/** JWT de Neon Auth si hay sesión configurada (Punto 7); sin token en legacy/demo. */
+async function authHeaders(): Promise<Record<string, string>> {
+  try {
+    const token = await getBearerToken();
+    return token ? { authorization: `Bearer ${token}` } : {};
+  } catch {
+    return {};
+  }
+}
 
 /**
  * Cliente HTTP hacia la API propia (src/pages/api/state.ts).
@@ -17,7 +28,7 @@ export interface StateResponse {
 }
 
 export async function fetchStateWithMeta(): Promise<StateResponse> {
-  const res = await fetch(STATE_URL, { cache: "no-store" });
+  const res = await fetch(STATE_URL, { cache: "no-store", headers: await authHeaders() });
   if (!res.ok) throw new Error(`GET /api/state -> ${res.status}`);
   const body = (await res.json()) as Store & { demo?: boolean };
   const { demo, ...state } = body;
@@ -31,7 +42,7 @@ export async function fetchState(): Promise<Store> {
 export async function saveState(state: Store): Promise<void> {
   const res = await fetch(STATE_URL, {
     method: "PUT",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...(await authHeaders()) },
     body: JSON.stringify(state),
   });
   if (!res.ok) throw new Error(`PUT /api/state -> ${res.status}`);

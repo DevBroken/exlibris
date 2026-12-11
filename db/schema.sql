@@ -6,6 +6,7 @@
 
 create table if not exists books (
   id             text primary key,
+  user_id        text not null default '',
   title          text not null,
   author         text not null,
   unit           text not null check (unit in ('paginas', 'capitulos')),
@@ -20,15 +21,18 @@ create table if not exists books (
 );
 
 alter table books add column if not exists cover_url text not null default '';
+alter table books add column if not exists user_id text not null default '';
 
 -- Colecciones (Punto 5): grupos de libros, ej. una saga.
 create table if not exists collections (
   id          text primary key,
+  user_id     text not null default '',
   name        text not null,
   created_at  text not null default '',
   sort_order  integer not null default 0
 );
 
+alter table collections add column if not exists user_id text not null default '';
 alter table books add column if not exists collection_id text references collections(id) on delete set null;
 
 create table if not exists highlights (
@@ -68,11 +72,13 @@ create table if not exists reading_sessions (
   -- Inicio/fin reales ISO (Punto 6); '' en sesiones anteriores a la mejora.
   started_at   text not null default '',
   ended_at     text not null default '',
+  user_id      text not null default '',
   sort_order   integer not null default 0
 );
 
 alter table reading_sessions add column if not exists started_at text not null default '';
 alter table reading_sessions add column if not exists ended_at text not null default '';
+alter table reading_sessions add column if not exists user_id text not null default '';
 
 create table if not exists app_settings (
   key   text primary key,
@@ -80,6 +86,9 @@ create table if not exists app_settings (
 );
 
 create index if not exists books_collection_idx on books (collection_id);
+create index if not exists books_user_idx on books (user_id, sort_order);
+create index if not exists collections_user_idx on collections (user_id, sort_order);
+create index if not exists reading_sessions_user_idx on reading_sessions (user_id, session_date);
 create index if not exists highlights_book_idx on highlights (book_id, sort_order);
 create index if not exists chapter_notes_book_idx on chapter_notes (book_id, unit_number desc);
 create index if not exists reading_sessions_book_idx on reading_sessions (book_id);

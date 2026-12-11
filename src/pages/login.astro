@@ -1,0 +1,21 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import LoginApp from "@/components/LoginApp";
+
+// Login/registro con Neon Auth (Punto 7). El shell se prerenderiza; la isla
+// consulta /api/auth-config/ y muestra el formulario solo si este deploy
+// tiene auth activado (en demo/legacy muestra un aviso).
+export const prerender = true;
+---
+
+<Layout
+  title="Iniciar sesión — ExLibris"
+  description="Iniciá sesión o registrate en ExLibris con tu email para ver tu biblioteca privada."
+>
+  <LoginApp client:only="react" />
+  <noscript>
+    <p style="padding:24px;text-align:center">
+      ExLibris necesita JavaScript para iniciar sesión.
+    </p>
+  </noscript>
+</Layout>

@@ -22,6 +22,12 @@ export default defineConfig({
       // Enum de strings (no boolean): en Vercel la variable llega como string
       // en build y la validación de boolean rompe la compilación.
       DEMO_MODE: envField.enum({ values: ['true', 'false'], context: 'server', access: 'public', default: 'false' }),
+      // Neon Auth (Punto 7): URL del servicio (base del issuer) y JWKS para
+      // verificar el JWT que manda el navegador. Sin estas variables el deploy
+      // funciona en modo legacy single-user (sin login). La URL también se
+      // expone al cliente vía /api/auth-config/ (no es secreta).
+      NEON_AUTH_BASE_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      NEON_AUTH_JWKS_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
   vite: {

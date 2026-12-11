@@ -16,9 +16,11 @@
     "@astrojs/vercel": "^12.0.0",
     "@fontsource-variable/inter": "^5.2.0",
     "@fontsource/lora": "^5.3.1",
+    "@neon/auth": "^0.8.2",
     "@neon/config": "^1.14.18",
     "@neon/env": "^2.1.21",
     "astro": "^7.4.14",
+    "jose": "^6.3.1",
     "pg": "^8.23.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"

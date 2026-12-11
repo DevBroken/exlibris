@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import type { Store } from "@/lib/types";
 import { fetchState } from "@/lib/api";
+import { getCurrentUser, initAuth, redirectToLogin, type AuthUser } from "@/lib/auth";
 import { loadStore } from "@/lib/store";
+import AuthWidget from "./AuthWidget";
 import ReadingCalendar from "./ReadingCalendar";
 
 /**
@@ -11,17 +13,35 @@ import ReadingCalendar from "./ReadingCalendar";
  */
 export default function CalendarApp() {
   const [store, setStore] = useState<Store | null>(null);
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
 
   useEffect(() => {
     let cancelled = false;
+    let needsAuth = false;
     (async () => {
       try {
+        const cfg = await initAuth().catch(() => null);
+        if (cfg?.authEnabled) {
+          const user = await getCurrentUser();
+          if (!user) {
+            if (!cancelled) redirectToLogin("/calendario/");
+            return;
+          }
+          needsAuth = true;
+          if (!cancelled) setAuthUser(user);
+        }
         const remote = await fetchState();
         if (!cancelled) {
-          setStore(remote && Array.isArray(remote.books) ? remote : loadStore());
+          setStore(remote && Array.isArray(remote.books) ? remote : needsAuth ? null : loadStore());
+          // Sin lectura válida y con login no se muestra nada: se vuelve al login.
+          if (needsAuth && !(remote && Array.isArray(remote.books))) redirectToLogin("/calendario/");
           return;
         }
       } catch {
+        if (needsAuth) {
+          if (!cancelled) redirectToLogin("/calendario/");
+          return;
+        }
         /* sin API: respaldo local */
       }
       if (!cancelled) setStore(loadStore());
@@ -53,6 +73,8 @@ export default function CalendarApp() {
               </span>
             </span>
           </a>
+
+          {authUser && <AuthWidget email={authUser.email} />}
 
           <nav className="exl-nav" aria-label="Páginas" style={{ marginLeft: "auto" }}>
             <a href="/">Biblioteca</a>

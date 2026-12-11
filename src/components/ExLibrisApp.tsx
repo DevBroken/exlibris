@@ -18,6 +18,13 @@ import {
   uid,
 } from "@/lib/store";
 import { fetchStateWithMeta, saveState } from "@/lib/api";
+import {
+  getCurrentUser,
+  initAuth,
+  redirectToLogin,
+  type AuthUser,
+} from "@/lib/auth";
+import AuthWidget from "./AuthWidget";
 import BookCard from "./BookCard";
 import CollectionsModal from "./CollectionsModal";
 import BookDetailModal, { type DetailTab } from "./BookDetailModal";
@@ -29,6 +36,9 @@ type Filter = "todos" | Status;
 export default function ExLibrisApp() {
   const [mounted, setMounted] = useState(false);
   const [demo, setDemo] = useState(false);
+  // Login Neon Auth (Punto 7): solo se activa si el deploy lo configura.
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [authRequired, setAuthRequired] = useState(false);
   const [store, setStore] = useState<Store | null>(null);
   const [filter, setFilter] = useState<Filter>("todos");
   const [query, setQuery] = useState("");
@@ -50,17 +60,38 @@ export default function ExLibrisApp() {
   // copia local de localStorage para no perder el hilo de lectura.
   useEffect(() => {
     let cancelled = false;
+    let needsAuth = false;
     (async () => {
       try {
+        // Punto 7: si el deploy requiere login, validar sesión antes de pedir datos.
+        const cfg = await initAuth().catch(() => null);
+        if (cfg?.authEnabled) {
+          const user = await getCurrentUser();
+          if (!user) {
+            if (!cancelled) redirectToLogin(window.location.pathname + window.location.search);
+            return;
+          }
+          needsAuth = true;
+          if (!cancelled) {
+            setAuthRequired(true);
+            setAuthUser(user);
+          }
+        }
         const { state: remote, demo: isDemo } = await fetchStateWithMeta();
         if (!cancelled && remote && Array.isArray(remote.books)) {
           setDemo(isDemo);
           setStore(remote);
-        } else if (!cancelled) {
+        } else if (!cancelled && !needsAuth) {
           setStore(loadStore());
         }
       } catch {
-        if (!cancelled) setStore(loadStore());
+        if (cancelled) return;
+        if (needsAuth) {
+          // Con login no se cae a la caché local (mezclaría usuarios en el navegador).
+          redirectToLogin(window.location.pathname + window.location.search);
+          return;
+        }
+        setStore(loadStore());
       }
       if (!cancelled) setMounted(true);
     })();
@@ -71,14 +102,15 @@ export default function ExLibrisApp() {
 
   useEffect(() => {
     if (!mounted || !store || demo) return; // en demo no se persiste nada
-    saveStore(store); // caché local inmediata
+    // Con login la API es la única fuente: nada de caché local compartida entre usuarios.
+    if (!authRequired) saveStore(store);
     const t = window.setTimeout(() => {
       saveState(store).catch(() => {
-        /* reintenta en el próximo cambio; la caché local conserva el estado */
+        /* reintenta en el próximo cambio */
       });
     }, 400);
     return () => window.clearTimeout(t);
-  }, [store, mounted, demo]);
+  }, [store, mounted, demo, authRequired]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -364,6 +396,8 @@ export default function ExLibrisApp() {
             <a href="/calendario/">Calendario</a>
             <a href="/sesiones/">Sesiones</a>
           </nav>
+
+          {authUser && <AuthWidget email={authUser.email} />}
 
         </div>
       </header>
